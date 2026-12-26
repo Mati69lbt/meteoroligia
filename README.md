@@ -25,6 +25,7 @@ Otros scripts: `npm run build` (compila y buildea), `npm run preview` (sirve el 
 | Columna | Significado |
 |---|---|
 | Hora | Hora local. Fila resaltada en celeste = hora actual. |
+| Riesgo | Círculo de color con el riesgo de lluvia calculado por la app para esa hora (ver sección siguiente). |
 | 🌤️ | Ícono según el código de clima de Open-Meteo. |
 | 🌡️ | Temperatura. |
 | Sens. | Sensación térmica (temperatura aparente). |
@@ -42,25 +43,25 @@ Otros scripts: `npm run build` (compila y buildea), `npm run preview` (sirve el 
 
 Además, cada día de la lista se marca con un borde violeta y un ⚡ si alguna hora de ese día tiene código de tormenta, o CAPE ≥1000 junto con LI ≤-2 y probabilidad de lluvia ≥30% (aviso orientativo).
 
-En la tarjeta de estado actual, la nubosidad lleva una etiqueta de riesgo convectivo ("Estable", "Posible tormenta", "Riesgo alto") calculada con los mismos umbrales de CAPE y LI.
+En la tarjeta de estado actual hay un indicador de riesgo de lluvia: un círculo de color con el riesgo de la hora actual, y un texto con el peor riesgo de las próximas 3 horas ("Poco probable", "Puede llover", "Muy probable y fuerte").
 
-## ¿Puede llover aunque la app diga 0 mm?
+## Indicador de riesgo de lluvia (propio, orientativo)
 
-Sí. El pronóstico de milímetros puede fallar, sobre todo para lluvias convectivas (tormentas) que se forman con poca anticipación. Por eso conviene mirar otras señales, además del dato de lluvia:
+El pronóstico de milímetros puede fallar, sobre todo para lluvias convectivas (tormentas) que se forman con poca anticipación. Por eso la app calcula, hora por hora, un indicador propio a partir de varias señales además del dato de lluvia. **Es una guía orientativa armada con reglas simples, no un pronóstico oficial ni algo validado científicamente.** Para decisiones importantes, conviene mirar el radar y las alertas del [Servicio Meteorológico Nacional](https://www.smn.gob.ar/).
 
-- **Presión que baja sostenido**: si cae unos 3 hPa o más en 3 a 6 horas, suele indicar que se acerca un sistema con mal tiempo.
-- **Punto de rocío alto**: 18° o más indica que hay mucha humedad disponible en el aire; desde 21°, todavía más.
-- **Aire inestable**: CAPE desde 1000 (desde 2500 ya es alto) junto con Lifted Index negativo (desde -3, y con más atención desde -6) indica que el aire tiene potencial para formar tormentas.
-- **Humedad y nubosidad en aumento**: si ambas vienen subiendo hora a hora, el ambiente se está cargando de humedad.
-- **Viento que gira**: viento del norte o noreste suele traer aire cálido y húmedo; si después gira al sur, normalmente marca el paso de un frente.
-- **Probabilidad de lluvia mayor a 0%**: aunque los mm pronosticados sean 0, una probabilidad mayor a 0% ya es una señal de alerta.
+### Señales (cada una suma 1 punto)
 
-### Tabla de decisión
+- **Presión en baja**: 3 hPa o más por debajo de la de 3 horas antes.
+- **Punto de rocío alto**: 18° o más.
+- **Aire inestable**: CAPE ≥ 1000, o Lifted Index ≤ -3.
+- **Humedad y nubosidad en alza**: humedad subiendo 10 puntos o más Y nubosidad subiendo 20 puntos o más, respecto de 3 horas antes.
+- **Viento húmedo**: viento del N o NE, o que giró de N/NE a S/SO/SE en las últimas 3 horas.
+- **Probabilidad de lluvia**: mayor a 0%.
 
-| Señales presentes | Riesgo |
-|---|---|
-| 0 o 1 | Bajo |
-| 2 | Atento |
-| 3 o más | Llevar impermeable o cambiar el horario |
+### Color resultante
 
-**Importante:** ninguna señal por sí sola asegura que vaya a llover. Esta guía es un conjunto de reglas orientativas, no validadas científicamente. Para las próximas horas, siempre conviene mirar el radar y las alertas oficiales del [Servicio Meteorológico Nacional](https://www.smn.gob.ar/).
+- 🔴 **Rojo**: código de clima de tormenta (95, 96 o 99); o lluvia ≥ 2,5 mm con probabilidad ≥ 50%; o 4 señales o más.
+- 🟡 **Amarillo**: lluvia mayor a 0 mm; o probabilidad ≥ 30%; o 2 o 3 señales.
+- 🟢 **Verde**: el resto de los casos.
+
+**Importante:** ninguna señal por sí sola asegura que vaya a llover, y el color es apenas una simplificación de varias reglas combinadas. Úsalo como un indicio más, no como certeza.

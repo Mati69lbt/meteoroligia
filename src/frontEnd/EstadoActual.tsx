@@ -1,14 +1,15 @@
 import type { ClimaActual, ClimaHorario } from '../info_apis/openMeteo'
 import {
+  colorCirculoRiesgo,
   colorDewPointSobreOscuro,
   direccionViento,
-  estiloBadgeConvectivo,
-  etiquetaConvectivo,
   flechaPresion,
   formatearFechaHora,
   iconoClima,
   indiceHoraActual,
-  nivelConvectivoActual,
+  peorRiesgo,
+  riesgoLluviaHora,
+  textoRiesgo,
 } from './formato'
 
 interface Props {
@@ -20,7 +21,13 @@ interface Props {
 function EstadoActual({ actual, horario, nombreCiudad }: Props) {
   const indiceActual = indiceHoraActual(horario.time, actual.time)
   const presionHace3h = indiceActual >= 3 ? horario.pressure_msl[indiceActual - 3] : undefined
-  const nivelConvectivo = nivelConvectivoActual(actual.cape, actual.lifted_index)
+  const riesgoActual = indiceActual >= 0 ? riesgoLluviaHora(horario, indiceActual) : null
+  const riesgoProximas3h = peorRiesgo(
+    [1, 2, 3]
+      .map((offset) => indiceActual + offset)
+      .filter((j) => indiceActual >= 0 && j < horario.time.length)
+      .map((j) => riesgoLluviaHora(horario, j).color),
+  )
 
   return (
     <section className="rounded-2xl bg-sky-600 text-white p-5 sm:p-8 shadow-md">
@@ -75,12 +82,22 @@ function EstadoActual({ actual, horario, nombreCiudad }: Props) {
         </div>
         <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
           <p className="text-xs text-sky-100">Nubosidad</p>
-          <div className="flex items-center gap-2">
-            <p className="text-lg font-semibold">{Math.round(actual.cloud_cover)}%</p>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${estiloBadgeConvectivo(nivelConvectivo)}`}>
-              {etiquetaConvectivo(nivelConvectivo)}
-            </span>
-          </div>
+          <p className="text-lg font-semibold">{Math.round(actual.cloud_cover)}%</p>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-xl bg-white/10 p-3">
+        <p className="text-xs text-sky-100">Riesgo de lluvia (orientativo)</p>
+        <div className="mt-1 flex items-center gap-2">
+          {riesgoActual && (
+            <span
+              className={`inline-block w-3 h-3 rounded-full ${colorCirculoRiesgo(riesgoActual.color)}`}
+              aria-hidden
+              title={`Hora actual (${riesgoActual.senales} señales)`}
+            />
+          )}
+          <span className="text-sm font-semibold">{textoRiesgo(riesgoProximas3h)}</span>
+          <span className="text-xs text-sky-100">(próximas 3 h)</span>
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ClimaActual, ClimaDiario, ClimaHorario } from '../info_apis/openMeteo'
 import {
   colorCape,
+  colorCirculoRiesgo,
   colorDewPoint,
   colorLiftedIndex,
   conGuionSiCero,
@@ -11,6 +12,7 @@ import {
   formatearHora,
   iconoClima,
   nivelTormentaHora,
+  riesgoLluviaHora,
   type NivelTormenta,
 } from './formato'
 
@@ -106,6 +108,7 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                       <thead>
                         <tr className="text-left text-slate-500">
                           <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Riesgo</th>
                           <th className="py-1 px-2 font-medium whitespace-nowrap text-right">🌤️</th>
                           <th className="py-1 px-2 font-medium whitespace-nowrap text-right">🌡️</th>
                           <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Sens.</th>
@@ -128,9 +131,17 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                           const filaClase = esActual
                             ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
                             : 'border-t border-slate-100'
+                          const riesgo = riesgoLluviaHora(horario, j)
                           return (
                             <tr key={hora} className={filaClase}>
                               <td className="py-1 px-2 whitespace-nowrap">{formatearHora(hora)}</td>
+                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                                <span
+                                  className={`inline-block w-2.5 h-2.5 rounded-full ${colorCirculoRiesgo(riesgo.color)}`}
+                                  aria-hidden
+                                  title={`Riesgo de lluvia (${riesgo.senales} señales)`}
+                                />
+                              </td>
                               <td className="py-1 px-2 whitespace-nowrap text-right" aria-hidden>{iconoClima(horario.weather_code[j])}</td>
                               <td className="py-1 px-2 whitespace-nowrap text-right">{Math.round(horario.temperature_2m[j])}°</td>
                               <td className="py-1 px-2 whitespace-nowrap text-right">{Math.round(horario.apparent_temperature[j])}°</td>
@@ -176,6 +187,7 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                   <div className="lg:hidden space-y-2">
                     {horasDelDia.map(({ hora, j }) => {
                       const esActual = hora.slice(0, 13) === horaActualPrefix
+                      const riesgo = riesgoLluviaHora(horario, j)
                       return (
                         <div
                           key={hora}
@@ -187,6 +199,11 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                         >
                           <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
                             <span className="whitespace-nowrap">{formatearHora(hora)}</span>
+                            <span
+                              className={`inline-block w-2.5 h-2.5 rounded-full ${colorCirculoRiesgo(riesgo.color)}`}
+                              aria-hidden
+                              title={`Riesgo de lluvia (${riesgo.senales} señales)`}
+                            />
                             <span aria-hidden>{iconoClima(horario.weather_code[j])}</span>
                             <span className="whitespace-nowrap">{Math.round(horario.temperature_2m[j])}°</span>
                             <span className="whitespace-nowrap text-slate-500">
@@ -233,7 +250,8 @@ function ResumenDiario({ diario, horario, actual }: Props) {
 
                   <p className="text-[11px] text-slate-400 leading-snug">
                     Presión: ↑ sube, ↓ baja, → estable (cambio &lt;1 hPa) respecto de 3h antes · Rocío: amarillo ≥18°, naranja ≥21° ·
-                    CAPE: amarillo ≥1000, naranja ≥2500 · LI (Lifted Index): amarillo ≤-3, naranja ≤-6
+                    CAPE: amarillo ≥1000, naranja ≥2500 · LI (Lifted Index): amarillo ≤-3, naranja ≤-6 · Riesgo: indicador propio orientativo,
+                    no un pronóstico oficial
                   </p>
                 </div>
               )}

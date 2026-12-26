@@ -120,6 +120,87 @@ export function etiquetaConvectivo(nivel: NivelConvectivo): string {
   return 'Estable'
 }
 
+export type RiesgoColor = 'rojo' | 'amarillo' | 'verde'
+
+export interface RiesgoLluvia {
+  color: RiesgoColor
+  senales: number
+}
+
+export function riesgoLluviaHora(
+  horario: {
+    pressure_msl: number[]
+    dew_point_2m: number[]
+    cape: number[]
+    lifted_index: number[]
+    relative_humidity_2m: number[]
+    cloud_cover: number[]
+    wind_direction_10m: number[]
+    precipitation_probability: number[]
+    precipitation: number[]
+    weather_code: number[]
+  },
+  j: number,
+): RiesgoLluvia {
+  const hay3h = j >= 3
+  let senales = 0
+
+  if (hay3h && horario.pressure_msl[j] <= horario.pressure_msl[j - 3] - 3) senales++
+  if (horario.dew_point_2m[j] >= 18) senales++
+  if (horario.cape[j] >= 1000 || horario.lifted_index[j] <= -3) senales++
+  if (
+    hay3h &&
+    horario.relative_humidity_2m[j] - horario.relative_humidity_2m[j - 3] >= 10 &&
+    horario.cloud_cover[j] - horario.cloud_cover[j - 3] >= 20
+  ) {
+    senales++
+  }
+
+  const dirActual = direccionViento(horario.wind_direction_10m[j])
+  const esNoNE = dirActual === 'N' || dirActual === 'NE'
+  let giroDeNorteASur = false
+  if (hay3h) {
+    const dirHace3h = direccionViento(horario.wind_direction_10m[j - 3])
+    const veniaDeNorte = dirHace3h === 'N' || dirHace3h === 'NE'
+    const vaHaciaSur = dirActual === 'S' || dirActual === 'SO' || dirActual === 'SE'
+    giroDeNorteASur = veniaDeNorte && vaHaciaSur
+  }
+  if (esNoNE || giroDeNorteASur) senales++
+
+  if (horario.precipitation_probability[j] > 0) senales++
+
+  const codigo = horario.weather_code[j]
+  const lluvia = horario.precipitation[j]
+  const prob = horario.precipitation_probability[j]
+
+  let color: RiesgoColor = 'verde'
+  if (codigo === 95 || codigo === 96 || codigo === 99 || (lluvia >= 2.5 && prob >= 50) || senales >= 4) {
+    color = 'rojo'
+  } else if (lluvia > 0 || prob >= 30 || senales === 2 || senales === 3) {
+    color = 'amarillo'
+  }
+
+  return { color, senales }
+}
+
+export function colorCirculoRiesgo(color: RiesgoColor): string {
+  if (color === 'rojo') return 'bg-red-500'
+  if (color === 'amarillo') return 'bg-yellow-400'
+  return 'bg-green-500'
+}
+
+export function textoRiesgo(color: RiesgoColor): string {
+  if (color === 'rojo') return 'Muy probable y fuerte'
+  if (color === 'amarillo') return 'Puede llover'
+  return 'Poco probable'
+}
+
+export function peorRiesgo(colores: RiesgoColor[]): RiesgoColor {
+  if (colores.includes('rojo')) return 'rojo'
+  if (colores.includes('amarillo')) return 'amarillo'
+  return 'verde'
+}
+
 export function indiceHoraActual(horas: string[], horaActual: string): number {
   return horas.findIndex((hora) => hora.slice(0, 13) === horaActual.slice(0, 13))
 }
