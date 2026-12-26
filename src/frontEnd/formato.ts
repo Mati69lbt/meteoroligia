@@ -174,13 +174,45 @@ export function riesgoLluviaHora(
   const prob = horario.precipitation_probability[j]
 
   let color: RiesgoColor = 'verde'
-  if (codigo === 95 || codigo === 96 || codigo === 99 || (lluvia >= 2.5 && prob >= 50) || senales >= 4) {
+  if (
+    codigo === 95 ||
+    codigo === 96 ||
+    codigo === 99 ||
+    (lluvia >= 2.5 && prob >= 50) ||
+    (senales >= 4 && prob >= 30 && lluvia >= 1)
+  ) {
     color = 'rojo'
-  } else if (lluvia > 0 || prob >= 30 || senales === 2 || senales === 3) {
+  } else if (lluvia > 0 || prob >= 30 || senales === 2 || senales === 3 || senales >= 4) {
     color = 'amarillo'
   }
 
   return { color, senales }
+}
+
+export function colorTextoTemperatura(valor: number): string {
+  if (valor < 10) return 'text-pink-500 font-medium'
+  if (valor < 20) return 'text-green-600 font-medium'
+  if (valor < 30) return 'text-yellow-600 font-semibold'
+  return 'text-red-600 font-semibold'
+}
+
+export function colorTextoTemperaturaSobreOscuro(valor: number): string {
+  if (valor < 10) return 'text-pink-300 font-semibold'
+  if (valor < 20) return 'text-green-300 font-semibold'
+  if (valor < 30) return 'text-yellow-300 font-semibold'
+  return 'text-red-300 font-semibold'
+}
+
+export function colorTextoViento(velocidadKmh: number): string {
+  if (velocidadKmh > 60) return 'text-red-600 font-semibold'
+  if (velocidadKmh >= 40) return 'text-yellow-600 font-semibold'
+  return 'text-green-600 font-medium'
+}
+
+export function colorTextoVientoSobreOscuro(velocidadKmh: number): string {
+  if (velocidadKmh > 60) return 'text-red-300 font-semibold'
+  if (velocidadKmh >= 40) return 'text-yellow-300 font-semibold'
+  return 'text-green-300 font-semibold'
 }
 
 export function colorCirculoRiesgo(color: RiesgoColor): string {

@@ -27,13 +27,13 @@ Otros scripts: `npm run build` (compila y buildea), `npm run preview` (sirve el 
 | Hora | Hora local. Fila resaltada en celeste = hora actual. |
 | Riesgo | Círculo de color con el riesgo de lluvia calculado por la app para esa hora (ver sección siguiente). |
 | 🌤️ | Ícono según el código de clima de Open-Meteo. |
-| 🌡️ | Temperatura. |
-| Sens. | Sensación térmica (temperatura aparente). |
+| 🌡️ | Temperatura. Número pintado de color: 🌸 menos de 10°, 🟢 de 10° a 20°, 🟡 de 20° a 30°, 🔴 más de 30°. |
+| Sens. | Sensación térmica (temperatura aparente). Mismo color que Temperatura, según su propio valor. |
 | Lluvia | Precipitación en mm (muestra "-" si es 0). |
 | Prob. | Probabilidad de precipitación (%). |
-| Viento | Velocidad del viento. |
+| Viento | Velocidad del viento. Número pintado de color: 🟢 menor a 40 km/h, 🟡 de 40 a 60 km/h, 🔴 más de 60 km/h. |
 | Dir | Dirección del viento (N, NE, E, SE, S, SO, O, NO). |
-| Ráfagas | Velocidad de ráfagas de viento. |
+| Ráfagas | Velocidad de ráfagas de viento. Mismo color que Viento, según su propio valor. |
 | Hum | Humedad relativa (%). |
 | Nub | Nubosidad (%). |
 | Presión | Presión a nivel del mar, con flecha: ↑ sube, ↓ baja, → estable, comparando contra el valor de 3 horas antes (cambio ≥1 hPa para considerarse suba o baja). |
@@ -60,8 +60,8 @@ El pronóstico de milímetros puede fallar, sobre todo para lluvias convectivas 
 
 ### Color resultante
 
-- 🔴 **Rojo**: código de clima de tormenta (95, 96 o 99); o lluvia ≥ 2,5 mm con probabilidad ≥ 50%; o 4 señales o más.
-- 🟡 **Amarillo**: lluvia mayor a 0 mm; o probabilidad ≥ 30%; o 2 o 3 señales.
+- 🔴 **Rojo**: código de clima de tormenta (95, 96 o 99); o lluvia ≥ 2,5 mm con probabilidad ≥ 50%; o 4 señales o más Y probabilidad ≥ 30% Y lluvia ≥ 1 mm.
+- 🟡 **Amarillo**: lluvia mayor a 0 mm; o probabilidad ≥ 30%; o 2 señales o más (si son 4 o más pero no cumple probabilidad ≥ 30% y lluvia ≥ 1 mm, queda en amarillo).
 - 🟢 **Verde**: el resto de los casos.
 
 **Importante:** ninguna señal por sí sola asegura que vaya a llover, y el color es apenas una simplificación de varias reglas combinadas. Úsalo como un indicio más, no como certeza.

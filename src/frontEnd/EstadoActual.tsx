@@ -2,6 +2,8 @@ import type { ClimaActual, ClimaHorario } from '../info_apis/openMeteo'
 import {
   colorCirculoRiesgo,
   colorDewPointSobreOscuro,
+  colorTextoTemperaturaSobreOscuro,
+  colorTextoVientoSobreOscuro,
   direccionViento,
   flechaPresion,
   formatearFechaHora,
@@ -39,10 +41,10 @@ function EstadoActual({ actual, horario, nombreCiudad }: Props) {
 
       <div className="mt-2 flex items-end gap-3">
         <span className="text-5xl sm:text-6xl" aria-hidden>{iconoClima(actual.weather_code)}</span>
-        <span className="text-6xl sm:text-7xl font-bold leading-none">
+        <span className={`text-6xl sm:text-7xl font-bold leading-none ${colorTextoTemperaturaSobreOscuro(actual.temperature_2m)}`}>
           {Math.round(actual.temperature_2m)}°
         </span>
-        <span className="text-sky-100 mb-2">
+        <span className={`mb-2 ${colorTextoTemperaturaSobreOscuro(actual.apparent_temperature)}`}>
           Sensación {Math.round(actual.apparent_temperature)}°C
         </span>
       </div>
@@ -54,13 +56,15 @@ function EstadoActual({ actual, horario, nombreCiudad }: Props) {
         </div>
         <div className="rounded-xl bg-white/10 p-3">
           <p className="text-xs text-sky-100">Viento</p>
-          <p className="text-lg font-semibold">
+          <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_speed_10m)}`}>
             {Math.round(actual.wind_speed_10m)} km/h {direccionViento(actual.wind_direction_10m)}
           </p>
         </div>
         <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
           <p className="text-xs text-sky-100">Ráfagas</p>
-          <p className="text-lg font-semibold">{Math.round(actual.wind_gusts_10m)} km/h</p>
+          <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_gusts_10m)}`}>
+            {Math.round(actual.wind_gusts_10m)} km/h
+          </p>
         </div>
       </div>
 

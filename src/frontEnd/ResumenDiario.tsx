@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ClimaActual, ClimaDiario, ClimaHorario } from '../info_apis/openMeteo'
 import {
   colorCape,
   colorCirculoRiesgo,
   colorDewPoint,
+  colorTextoTemperatura,
+  colorTextoViento,
   colorLiftedIndex,
   conGuionSiCero,
   direccionViento,
@@ -31,6 +33,27 @@ interface Props {
 function ResumenDiario({ diario, horario, actual }: Props) {
   const [diaAbierto, setDiaAbierto] = useState<number | null>(0)
   const horaActualPrefix = actual.time.slice(0, 13)
+  const refsDias = useRef<Record<number, HTMLDivElement | null>>({})
+
+  useEffect(() => {
+    if (diaAbierto === null) return
+    const el = refsDias.current[diaAbierto]
+    if (!el) return
+
+    const id = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect()
+      const alturaVentana = window.innerHeight
+
+      const destino =
+        rect.height <= alturaVentana
+          ? window.scrollY + rect.top - (alturaVentana - rect.height) / 2
+          : window.scrollY + rect.top
+
+      window.scrollTo({ top: destino, behavior: 'smooth' })
+    })
+
+    return () => cancelAnimationFrame(id)
+  }, [diaAbierto])
 
   return (
     <section className="mx-auto w-full max-w-5xl space-y-2">
@@ -57,6 +80,9 @@ function ResumenDiario({ diario, horario, actual }: Props) {
           return (
             <div
               key={dia}
+              ref={(el) => {
+                refsDias.current[i] = el
+              }}
               className={
                 tormentaDia
                   ? 'w-full rounded-xl border-2 border-violet-400 bg-white overflow-hidden'
@@ -65,64 +91,69 @@ function ResumenDiario({ diario, horario, actual }: Props) {
             >
               <button
                 onClick={() => setDiaAbierto(abierto ? null : i)}
-                className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm"
+                className="w-full grid items-center justify-evenly px-3 py-2 text-left text-sm"
+                style={{
+                  gridTemplateColumns:
+                    '4rem 6.5rem 6.5rem 1.5rem 4rem 4.5rem 3rem 3.5rem 5.5rem 1.5rem 1.25rem',
+                }}
               >
-                <span className="font-medium text-slate-800 whitespace-nowrap w-16 shrink-0">
+                <span className="font-medium text-slate-800 whitespace-nowrap">
                   {formatearFecha(dia)}
                 </span>
-                <div className="flex-1 min-w-0 flex flex-wrap justify-end items-center gap-x-3 gap-y-1 text-right">
-                  <span aria-hidden>{iconoClima(diario.weather_code[i])}</span>
-                  <span className="font-semibold text-slate-900 whitespace-nowrap">
-                    {Math.round(diario.temperature_2m_max[i])}°/{Math.round(diario.temperature_2m_min[i])}°
-                  </span>
-                  <span className="text-slate-600 whitespace-nowrap">
-                    💧 {conGuionSiCero(diario.precipitation_sum[i], `${diario.precipitation_sum[i]} mm`)}
-                  </span>
-                  <span className="text-slate-600 whitespace-nowrap">
-                    {conGuionSiCero(diario.precipitation_probability_max[i], `${diario.precipitation_probability_max[i]}%`)}
-                  </span>
-                  <span className="text-slate-600 whitespace-nowrap">
-                    UV {conGuionSiCero(diario.uv_index_max[i], `${Math.round(diario.uv_index_max[i])}`)}
-                  </span>
-                  <span className="text-slate-600 whitespace-nowrap">
-                    💨 {conGuionSiCero(diario.wind_speed_10m_max[i], `${Math.round(diario.wind_speed_10m_max[i])} km/h`)}{' '}
-                    {direccionViento(diario.wind_direction_10m_dominant[i])}
-                  </span>
-                  {tormentaDia && (
-                    <span aria-hidden title="Aviso de tormenta orientativo">⚡</span>
-                  )}
-                </div>
-                <span className="text-slate-400 shrink-0">{abierto ? '▲' : '▼'}</span>
+                <span className="text-slate-500 whitespace-nowrap">
+                  🌅 {formatearHora(diario.sunrise[i])}
+                </span>
+                <span className="text-slate-500 whitespace-nowrap">
+                  🌇 {formatearHora(diario.sunset[i])}
+                </span>
+                <span aria-hidden>{iconoClima(diario.weather_code[i])}</span>
+                <span className="font-semibold text-slate-900 whitespace-nowrap">
+                  {Math.round(diario.temperature_2m_max[i])}°/{Math.round(diario.temperature_2m_min[i])}°
+                </span>
+                <span className="text-slate-600 whitespace-nowrap">
+                  💧 {conGuionSiCero(diario.precipitation_sum[i], `${diario.precipitation_sum[i]} mm`)}
+                </span>
+                <span className="text-slate-600 whitespace-nowrap">
+                  {conGuionSiCero(diario.precipitation_probability_max[i], `${diario.precipitation_probability_max[i]}%`)}
+                </span>
+                <span className="text-slate-600 whitespace-nowrap">
+                  UV {conGuionSiCero(diario.uv_index_max[i], `${Math.round(diario.uv_index_max[i])}`)}
+                </span>
+                <span className="text-slate-600 whitespace-nowrap">
+                  💨 {conGuionSiCero(diario.wind_speed_10m_max[i], `${Math.round(diario.wind_speed_10m_max[i])} km/h`)}{' '}
+                  {direccionViento(diario.wind_direction_10m_dominant[i])}
+                </span>
+                {tormentaDia ? (
+                  <span aria-hidden title="Aviso de tormenta orientativo">⚡</span>
+                ) : (
+                  <span aria-hidden className="text-slate-300">-</span>
+                )}
+                <span className="text-slate-400">{abierto ? '▲' : '▼'}</span>
               </button>
 
               {abierto && (
                 <div className="border-t border-slate-200 px-4 py-3 space-y-3">
-                  <div className="flex gap-4 text-sm text-slate-600">
-                    <span>🌅 Amanecer {formatearHora(diario.sunrise[i])}</span>
-                    <span>🌇 Atardecer {formatearHora(diario.sunset[i])}</span>
-                  </div>
-
                   {/* Desktop: tabla completa, sin scroll, columnas al ancho de su contenido */}
                   <div className="hidden lg:block">
-                    <table className="text-sm w-full">
+                    <table className="text-sm w-full table-fixed">
                       <thead>
-                        <tr className="text-left text-slate-500">
+                        <tr className="text-center text-slate-500">
                           <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Riesgo</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">🌤️</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">🌡️</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Sens.</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Lluvia</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Prob.</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Viento</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Dir</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Ráfagas</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Hum</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Nub</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Presión</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">Rocío</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">CAPE</th>
-                          <th className="py-1 px-2 font-medium whitespace-nowrap text-right">LI</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">R</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">🌤️</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">🌡️</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Sens.</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Lluvia</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Prob.</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Viento</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Dir</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Ráfagas</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Hum</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Nub</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Presión</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">Rocío</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">CAPE</th>
+                          <th className="py-1 px-2 font-medium whitespace-nowrap">LI</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -132,48 +163,53 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                             ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
                             : 'border-t border-slate-100'
                           const riesgo = riesgoLluviaHora(horario, j)
+                          const esRojo = riesgo.color === 'rojo'
+                          const bordeFila = (posicion?: 'inicio' | 'fin') =>
+                            esRojo
+                              ? `border-t-2 border-b-2 border-red-500 ${posicion === 'inicio' ? 'border-l-2' : ''} ${posicion === 'fin' ? 'border-r-2' : ''}`
+                              : ''
                           return (
                             <tr key={hora} className={filaClase}>
-                              <td className="py-1 px-2 whitespace-nowrap">{formatearHora(hora)}</td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila('inicio')}`}>{formatearHora(hora)}</td>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 <span
                                   className={`inline-block w-2.5 h-2.5 rounded-full ${colorCirculoRiesgo(riesgo.color)}`}
                                   aria-hidden
                                   title={`Riesgo de lluvia (${riesgo.senales} señales)`}
                                 />
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right" aria-hidden>{iconoClima(horario.weather_code[j])}</td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">{Math.round(horario.temperature_2m[j])}°</td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">{Math.round(horario.apparent_temperature[j])}°</td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`} aria-hidden>{iconoClima(horario.weather_code[j])}</td>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(horario.temperature_2m[j])} ${bordeFila()}`}>{Math.round(horario.temperature_2m[j])}°</td>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(horario.apparent_temperature[j])} ${bordeFila()}`}>{Math.round(horario.apparent_temperature[j])}°</td>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 {conGuionSiCero(horario.precipitation[j], `${horario.precipitation[j]} mm`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 {conGuionSiCero(horario.precipitation_probability[j], `${horario.precipitation_probability[j]}%`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(horario.wind_speed_10m[j])} ${bordeFila()}`}>
                                 {conGuionSiCero(horario.wind_speed_10m[j], `${Math.round(horario.wind_speed_10m[j])} km/h`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">{direccionViento(horario.wind_direction_10m[j])}</td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>{direccionViento(horario.wind_direction_10m[j])}</td>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(horario.wind_gusts_10m[j])} ${bordeFila()}`}>
                                 {conGuionSiCero(horario.wind_gusts_10m[j], `${Math.round(horario.wind_gusts_10m[j])} km/h`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 {conGuionSiCero(horario.relative_humidity_2m[j], `${horario.relative_humidity_2m[j]}%`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 {conGuionSiCero(horario.cloud_cover[j], `${horario.cloud_cover[j]}%`)}
                               </td>
-                              <td className="py-1 px-2 whitespace-nowrap text-right">
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${bordeFila()}`}>
                                 {Math.round(horario.pressure_msl[j])} {flechaPresion(horario.pressure_msl[j], horario.pressure_msl[j - 3])}
                               </td>
-                              <td className={`py-1 px-2 whitespace-nowrap text-right ${colorDewPoint(horario.dew_point_2m[j])}`}>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorDewPoint(horario.dew_point_2m[j])} ${bordeFila()}`}>
                                 {Math.round(horario.dew_point_2m[j])}°
                               </td>
-                              <td className={`py-1 px-2 whitespace-nowrap text-right ${colorCape(horario.cape[j])}`}>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorCape(horario.cape[j])} ${bordeFila()}`}>
                                 {conGuionSiCero(horario.cape[j], `${Math.round(horario.cape[j])}`)}
                               </td>
-                              <td className={`py-1 px-2 whitespace-nowrap text-right ${colorLiftedIndex(horario.lifted_index[j])}`}>
+                              <td className={`py-1 px-2 whitespace-nowrap text-center ${colorLiftedIndex(horario.lifted_index[j])} ${bordeFila('fin')}`}>
                                 {Math.round(horario.lifted_index[j])}
                               </td>
                             </tr>
