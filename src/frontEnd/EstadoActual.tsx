@@ -3,6 +3,7 @@ import type { ClimaActual, ClimaHorario } from '../info_apis/openMeteo'
 import { iconoMet, type ClimaHoraMet } from '../info_apis/metNorway'
 import { iconoSmn, type EstacionSmnCercana } from '../info_apis/smn'
 import { iconoOpenWeather, type CiudadOpenWeatherCercana } from '../info_apis/openWeather'
+import { iconoTomorrow, type CiudadTomorrowCercana } from '../info_apis/tomorrow'
 import {
   colorCirculoRiesgo,
   colorDewPointSobreOscuro,
@@ -21,7 +22,7 @@ import {
   textoRiesgo,
 } from './formato'
 
-type Pestaña = 'om' | 'met' | 'smn' | 'ow'
+type Pestaña = 'om' | 'met' | 'smn' | 'ow' | 'tt'
 
 interface Props {
   actual: ClimaActual
@@ -31,6 +32,7 @@ interface Props {
   estacionSmnMedicion: EstacionSmnCercana | null
   estacionSmnPronostico: EstacionSmnCercana | null
   ciudadOpenWeather: CiudadOpenWeatherCercana | null
+  ciudadTomorrow: CiudadTomorrowCercana | null
 }
 
 function EstadoActual({
@@ -41,6 +43,7 @@ function EstadoActual({
   estacionSmnMedicion,
   estacionSmnPronostico,
   ciudadOpenWeather,
+  ciudadTomorrow,
 }: Props) {
   const [pestaña, setPestaña] = useState<Pestaña>('om')
   const horaActualPrefix = actual.time.slice(0, 13)
@@ -50,15 +53,18 @@ function EstadoActual({
     horasMet?.find((h) => h.time >= actual.time) ??
     null
   const owActual = ciudadOpenWeather?.ciudad.actual ?? null
+  const ttActual = ciudadTomorrow?.ciudad.actual ?? null
 
   const hayMet = metActual !== null
   const haySmn = estacionSmnMedicion !== null
   const hayOw = owActual !== null
+  const hayTt = ttActual !== null
 
   const pestañaDisponible =
     (pestaña === 'met' && hayMet) ||
     (pestaña === 'smn' && haySmn) ||
     (pestaña === 'ow' && hayOw) ||
+    (pestaña === 'tt' && hayTt) ||
     pestaña === 'om'
   const pestañaActiva: Pestaña = pestañaDisponible ? pestaña : 'om'
 
@@ -85,12 +91,16 @@ function EstadoActual({
   const lluviaOw = ciudadOpenWeather?.ciudad.horas
     ? lluviaEnProximas3h(actual.time, ciudadOpenWeather.ciudad.horas)
     : null
+  const lluviaTt = ciudadTomorrow?.ciudad.horas
+    ? lluviaEnProximas3h(actual.time, ciudadTomorrow.ciudad.horas)
+    : null
 
   const fuentes = [
     { nombre: 'Open-Meteo', lluvia: lluviaOpenMeteo },
     { nombre: 'MET Norway', lluvia: lluviaMet },
     { nombre: 'SMN', lluvia: lluviaSmn },
     { nombre: 'OpenWeather', lluvia: lluviaOw },
+    { nombre: 'Tomorrow.io', lluvia: lluviaTt },
   ].filter((f): f is { nombre: string; lluvia: boolean } => f.lluvia !== null)
   const comparacion = compararLluviaFuentes(fuentes)
 
@@ -145,6 +155,14 @@ function EstadoActual({
             className={pestañaActiva === 'ow' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
           >
             OpenWeather
+          </button>
+        )}
+        {hayTt && (
+          <button
+            onClick={() => setPestaña('tt')}
+            className={pestañaActiva === 'tt' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+          >
+            Tomorrow.io
           </button>
         )}
       </div>
@@ -354,6 +372,56 @@ function EstadoActual({
             <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
               <p className="text-xs text-sky-100">Nubosidad</p>
               <p className="text-lg font-semibold">{Math.round(owActual.nubosidad)}%</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pestañaActiva === 'tt' && ttActual && (
+        <div className="mt-3">
+          <div className="flex items-end gap-3">
+            <span className="text-5xl sm:text-6xl" aria-hidden>{iconoTomorrow(ttActual.weatherCode)}</span>
+            <span className={`text-6xl sm:text-7xl font-bold leading-none ${colorTextoTemperaturaSobreOscuro(ttActual.temperatura)}`}>
+              {Math.round(ttActual.temperatura)}°
+            </span>
+            <span className={`mb-2 ${colorTextoTemperaturaSobreOscuro(ttActual.sensacion)}`}>
+              Sensación {Math.round(ttActual.sensacion)}°C
+            </span>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl bg-white/10 p-3">
+              <p className="text-xs text-sky-100">Lluvia</p>
+              <p className="text-lg font-semibold">{ttActual.lluvia} mm</p>
+            </div>
+            <div className="rounded-xl bg-white/10 p-3">
+              <p className="text-xs text-sky-100">Viento</p>
+              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.viento)}`}>
+                {Math.round(ttActual.viento)} km/h {direccionViento(ttActual.direccionViento)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
+              <p className="text-xs text-sky-100">Ráfagas</p>
+              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.rafagas ?? 0)}`}>
+                {ttActual.rafagas === null ? '-' : `${Math.round(ttActual.rafagas)} km/h`}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl bg-white/10 p-3">
+              <p className="text-xs text-sky-100">Presión</p>
+              <p className="text-lg font-semibold">
+                {ttActual.presion === null ? '-' : `${Math.round(ttActual.presion)} hPa`}
+              </p>
+            </div>
+            <div className="rounded-xl bg-white/10 p-3">
+              <p className="text-xs text-sky-100">Humedad</p>
+              <p className="text-lg font-semibold">{Math.round(ttActual.humedad)}%</p>
+            </div>
+            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
+              <p className="text-xs text-sky-100">Nubosidad</p>
+              <p className="text-lg font-semibold">{Math.round(ttActual.nubosidad)}%</p>
             </div>
           </div>
         </div>

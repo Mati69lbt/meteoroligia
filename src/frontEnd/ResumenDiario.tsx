@@ -3,6 +3,7 @@ import type { ClimaActual, ClimaDiario, ClimaHorario } from '../info_apis/openMe
 import { iconoMet, type ClimaHoraMet } from '../info_apis/metNorway'
 import type { EstacionSmnCercana, HoraPronosticoSmn } from '../info_apis/smn'
 import { iconoOpenWeather, type CiudadOpenWeatherCercana, type HoraOpenWeather } from '../info_apis/openWeather'
+import { esTormentaTomorrow, iconoTomorrow, type CiudadTomorrowCercana, type HoraTomorrow } from '../info_apis/tomorrow'
 import {
   colorCape,
   colorCirculoRiesgo,
@@ -21,7 +22,7 @@ import {
   type NivelTormenta,
 } from './formato'
 
-type Servicio = 'om' | 'met' | 'smn' | 'ow'
+type Servicio = 'om' | 'met' | 'smn' | 'ow' | 'tt'
 
 interface DatosFila {
   fecha: string
@@ -218,6 +219,32 @@ function filasOw(horasOw: HoraOpenWeather[], diario: ClimaDiario): DatosFila[] {
   })
 }
 
+function filasTomorrow(horasTt: HoraTomorrow[], diario: ClimaDiario): DatosFila[] {
+  const grupos = agruparPorFecha(horasTt)
+  return [...grupos.keys()].sort().map((fecha) => {
+    const horas = grupos.get(fecha)!
+    const { sunrise, sunset } = sunriseSunsetPara(fecha, diario)
+    const rep = horaRepresentativa(horas)
+    const { max, min } = tempMinMax(horas)
+    const viento = vientoMax(horas)
+    const tormenta: NivelTormenta = horas.some((h) => esTormentaTomorrow(h.weatherCode)) ? 'Tormenta' : null
+    return {
+      fecha,
+      sunrise,
+      sunset,
+      icono: iconoTomorrow(rep.weatherCode),
+      maxTemp: max,
+      minTemp: min,
+      mm: mmTotal(horas),
+      prob: Math.max(...horas.map((h) => h.probabilidad)),
+      uv: null,
+      windVal: viento.valor,
+      windDir: viento.direccion,
+      tormenta,
+    }
+  })
+}
+
 function textoViento(windVal: number | null, windDir: number | null): string {
   if (windVal === null || windDir === null) return '-'
   return `${conGuionSiCero(windVal, `${Math.round(windVal)} km/h`)} ${direccionViento(windDir)}`
@@ -230,11 +257,13 @@ interface Props {
   horasMet: ClimaHoraMet[] | null
   estacionSmn: EstacionSmnCercana | null
   ciudadOpenWeather: CiudadOpenWeatherCercana | null
+  ciudadTomorrow: CiudadTomorrowCercana | null
 }
 
-function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadOpenWeather }: Props) {
+function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadOpenWeather, ciudadTomorrow }: Props) {
   const horasSmn = estacionSmn?.estacion.pronostico ?? null
   const horasOw = ciudadOpenWeather?.ciudad.horas ?? null
+  const horasTt = ciudadTomorrow?.ciudad.horas ?? null
   const horaActualPrefix = actual.time.slice(0, 13)
   const refsDias = useRef<Record<string, HTMLDivElement | null>>({})
 
@@ -244,9 +273,13 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
   const mostrarMet = (horasMet?.length ?? 0) > 0
   const mostrarSmn = (horasSmn?.length ?? 0) > 0
   const mostrarOw = (horasOw?.length ?? 0) > 0
+  const mostrarTt = (horasTt?.length ?? 0) > 0
 
   const servicioEfectivo: Servicio =
-    (servicio === 'met' && !mostrarMet) || (servicio === 'smn' && !mostrarSmn) || (servicio === 'ow' && !mostrarOw)
+    (servicio === 'met' && !mostrarMet) ||
+    (servicio === 'smn' && !mostrarSmn) ||
+    (servicio === 'ow' && !mostrarOw) ||
+    (servicio === 'tt' && !mostrarTt)
       ? 'om'
       : servicio
 
@@ -257,6 +290,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
       ? filasSmn(horasSmn, diario)
       : servicioEfectivo === 'ow' && horasOw
       ? filasOw(horasOw, diario)
+      : servicioEfectivo === 'tt' && horasTt
+      ? filasTomorrow(horasTt, diario)
       : filasOpenMeteo(diario, horario)
 
   useEffect(() => {
@@ -288,7 +323,7 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
     <section className="mx-auto w-full max-w-5xl space-y-2">
       <h2 className="text-base font-semibold text-slate-700">Próximos {filas.length} días</h2>
 
-      <div className="flex gap-1 text-xs font-medium">
+      <div className="flex gap-1 text-xs font-medium flex-wrap">
         <button onClick={() => setServicio('om')} className={botonClase(servicioEfectivo === 'om')}>
           Open-Meteo
         </button>
@@ -307,6 +342,11 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
             OpenWeather
           </button>
         )}
+        {mostrarTt && (
+          <button onClick={() => setServicio('tt')} className={botonClase(servicioEfectivo === 'tt')}>
+            Tomorrow.io
+          </button>
+        )}
       </div>
 
       <div className="space-y-1">
@@ -319,6 +359,7 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
           const horasMetDelDia = (horasMet ?? []).filter((h) => h.time.startsWith(fila.fecha))
           const horasSmnDelDia = (horasSmn ?? []).filter((h) => h.time.startsWith(fila.fecha))
           const horasOwDelDia = (horasOw ?? []).filter((h) => h.time.startsWith(fila.fecha))
+          const horasTtDelDia = (horasTt ?? []).filter((h) => h.time.startsWith(fila.fecha))
 
           return (
             <div
@@ -810,6 +851,125 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         })}
                       </div>
                       <p className="text-[11px] text-slate-400">Fuente: OpenWeather</p>
+                    </>
+                  )}
+
+                  {servicioEfectivo === 'tt' && (
+                    <>
+                      {/* Desktop: tabla Tomorrow.io, sin scroll */}
+                      <div className="hidden lg:block">
+                        <table className="text-sm w-full table-fixed">
+                          <thead>
+                            <tr className="text-center text-slate-500">
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌤️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌡️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Sens.</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Lluvia</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Prob.</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Viento</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Dir</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Ráfagas</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hum</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Nub</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Presión</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {horasTtDelDia.map((h) => {
+                              const esActual = h.time.slice(0, 13) === horaActualPrefix
+                              const filaClase = esActual
+                                ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
+                                : 'border-t border-slate-100'
+                              return (
+                                <tr key={h.time} className={filaClase}>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{formatearHora(h.time)}</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center" aria-hidden>{iconoTomorrow(h.weatherCode)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.temperatura)}`}>
+                                    {Math.round(h.temperatura)}°
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.sensacion)}`}>
+                                    {Math.round(h.sensacion)}°
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.viento)}`}>
+                                    {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{direccionViento(h.direccionViento)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.rafagas ?? 0)}`}>
+                                    {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.nubosidad, `${Math.round(h.nubosidad)}%`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {h.presion === null ? '-' : conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="lg:hidden space-y-2">
+                        {horasTtDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-3 py-2 text-xs'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs'
+                              }
+                            >
+                              <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoTomorrow(h.weatherCode)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap text-slate-500">
+                                  Sens. {Math.round(h.sensacion)}°
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Prob. {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Hum. {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Nub. {conGuionSiCero(h.nubosidad, `${Math.round(h.nubosidad)}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Presión {h.presion === null ? '-' : conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <p className="text-[11px] text-slate-400">Fuente: Tomorrow.io</p>
                     </>
                   )}
                 </div>

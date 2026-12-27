@@ -1,4 +1,4 @@
-name: Actualizar datos SMN y OpenWeather
+name: Actualizar datos SMN, OpenWeather y Tomorrow.io
 
 on:
   schedule:
@@ -30,10 +30,16 @@ jobs:
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
         run: node scripts/generarOpenWeather.mjs
 
+      - name: Generar tomorrow.json
+        env:
+          TOMORROW_API_KEY: ${{ secrets.TOMORROW_API_KEY }}
+        run: node scripts/generarTomorrow.mjs
+
       - name: Copiar archivos generados fuera del working tree
         run: |
           cp public/smn.json /tmp/smn.json
           if [ -f public/openweather.json ]; then cp public/openweather.json /tmp/openweather.json; fi
+          if [ -f public/tomorrow.json ]; then cp public/tomorrow.json /tmp/tomorrow.json; fi
 
       - name: Publicar en la rama datos
         run: |
@@ -56,9 +62,13 @@ jobs:
             cp /tmp/openweather.json openweather.json
             git add openweather.json
           fi
+          if [ -f /tmp/tomorrow.json ]; then
+            cp /tmp/tomorrow.json tomorrow.json
+            git add tomorrow.json
+          fi
           if git diff --cached --quiet; then
-            echo "Sin cambios en smn.json ni openweather.json"
+            echo "Sin cambios en smn.json, openweather.json ni tomorrow.json"
           else
-            git commit -m "Actualizar smn.json y openweather.json"
+            git commit -m "Actualizar smn.json, openweather.json y tomorrow.json"
             git push origin datos
           fi

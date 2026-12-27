@@ -13,6 +13,12 @@ import {
   type DatosOpenWeather,
   type CiudadOpenWeatherCercana,
 } from './info_apis/openWeather'
+import {
+  obtenerDatosTomorrow,
+  ciudadTomorrowMasCercana,
+  type DatosTomorrow,
+  type CiudadTomorrowCercana,
+} from './info_apis/tomorrow'
 import SelectorCiudad from './frontEnd/SelectorCiudad'
 import EstadoActual from './frontEnd/EstadoActual'
 import ResumenDiario from './frontEnd/ResumenDiario'
@@ -29,6 +35,7 @@ function App() {
   const [horasMet, setHorasMet] = useState<ClimaHoraMet[] | null>(null)
   const [datosSmn, setDatosSmn] = useState<DatosSmn | null>(null)
   const [datosOpenWeather, setDatosOpenWeather] = useState<DatosOpenWeather | null>(null)
+  const [datosTomorrow, setDatosTomorrow] = useState<DatosTomorrow | null>(null)
 
   useEffect(() => {
     let cancelado = false
@@ -85,6 +92,16 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    let cancelado = false
+    obtenerDatosTomorrow().then((datos) => {
+      if (!cancelado) setDatosTomorrow(datos)
+    })
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
   const estacionSmnMedicion: EstacionSmnCercana | null = estacionSmnMasCercana(
     datosSmn,
     ciudad.latitud,
@@ -99,6 +116,11 @@ function App() {
   )
   const ciudadOpenWeather: CiudadOpenWeatherCercana | null = ciudadOpenWeatherMasCercana(
     datosOpenWeather,
+    ciudad.latitud,
+    ciudad.longitud,
+  )
+  const ciudadTomorrow: CiudadTomorrowCercana | null = ciudadTomorrowMasCercana(
+    datosTomorrow,
     ciudad.latitud,
     ciudad.longitud,
   )
@@ -122,6 +144,7 @@ function App() {
             estacionSmnMedicion={estacionSmnMedicion}
             estacionSmnPronostico={estacionSmnPronostico}
             ciudadOpenWeather={ciudadOpenWeather}
+            ciudadTomorrow={ciudadTomorrow}
           />
         )}
       </div>
@@ -135,6 +158,7 @@ function App() {
             horasMet={horasMet}
             estacionSmn={estacionSmnPronostico}
             ciudadOpenWeather={ciudadOpenWeather}
+            ciudadTomorrow={ciudadTomorrow}
           />
         </div>
       )}
