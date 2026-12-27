@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ClimaActual, ClimaDiario, ClimaHorario } from '../info_apis/openMeteo'
+import { iconoMet, type ClimaHoraMet } from '../info_apis/metNorway'
+import type { EstacionSmnCercana } from '../info_apis/smn'
+import { iconoOpenWeather, type CiudadOpenWeatherCercana } from '../info_apis/openWeather'
 import {
   colorCape,
   colorCirculoRiesgo,
@@ -28,10 +31,16 @@ interface Props {
   diario: ClimaDiario
   horario: ClimaHorario
   actual: ClimaActual
+  horasMet: ClimaHoraMet[] | null
+  estacionSmn: EstacionSmnCercana | null
+  ciudadOpenWeather: CiudadOpenWeatherCercana | null
 }
 
-function ResumenDiario({ diario, horario, actual }: Props) {
+function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadOpenWeather }: Props) {
   const [diaAbierto, setDiaAbierto] = useState<number | null>(0)
+  const [pestañaPorDia, setPestañaPorDia] = useState<Record<number, 'om' | 'met' | 'smn' | 'ow'>>({})
+  const horasSmn = estacionSmn?.estacion.pronostico ?? null
+  const horasOw = ciudadOpenWeather?.ciudad.horas ?? null
   const horaActualPrefix = actual.time.slice(0, 13)
   const refsDias = useRef<Record<number, HTMLDivElement | null>>({})
 
@@ -65,6 +74,15 @@ function ResumenDiario({ diario, horario, actual }: Props) {
           const horasDelDia = horario.time
             .map((hora, j) => ({ hora, j }))
             .filter(({ hora }) => hora.startsWith(dia))
+
+          const horasMetDelDia = (horasMet ?? []).filter((h) => h.time.startsWith(dia))
+          const horasSmnDelDia = (horasSmn ?? []).filter((h) => h.time.startsWith(dia))
+          const horasOwDelDia = (horasOw ?? []).filter((h) => h.time.startsWith(dia))
+          const mostrarPestañaMet = horasMetDelDia.length > 0
+          const mostrarPestañaSmn = horasSmnDelDia.length > 0
+          const mostrarPestañaOw = horasOwDelDia.length > 0
+          const mostrarPestañas = mostrarPestañaMet || mostrarPestañaSmn || mostrarPestañaOw
+          const pestañaActiva = pestañaPorDia[i] ?? 'om'
 
           const tormentaDia = peorNivelTormenta(
             horasDelDia.map(({ j }) =>
@@ -133,6 +151,59 @@ function ResumenDiario({ diario, horario, actual }: Props) {
 
               {abierto && (
                 <div className="border-t border-slate-200 px-4 py-3 space-y-3">
+                  {mostrarPestañas && (
+                    <div className="flex gap-1 text-xs font-medium">
+                      <button
+                        onClick={() => setPestañaPorDia((prev) => ({ ...prev, [i]: 'om' }))}
+                        className={
+                          pestañaActiva === 'om'
+                            ? 'rounded-full bg-sky-600 px-3 py-1 text-white'
+                            : 'rounded-full bg-slate-100 px-3 py-1 text-slate-600'
+                        }
+                      >
+                        Open-Meteo
+                      </button>
+                      {mostrarPestañaMet && (
+                        <button
+                          onClick={() => setPestañaPorDia((prev) => ({ ...prev, [i]: 'met' }))}
+                          className={
+                            pestañaActiva === 'met'
+                              ? 'rounded-full bg-sky-600 px-3 py-1 text-white'
+                              : 'rounded-full bg-slate-100 px-3 py-1 text-slate-600'
+                          }
+                        >
+                          MET Norway
+                        </button>
+                      )}
+                      {mostrarPestañaSmn && (
+                        <button
+                          onClick={() => setPestañaPorDia((prev) => ({ ...prev, [i]: 'smn' }))}
+                          className={
+                            pestañaActiva === 'smn'
+                              ? 'rounded-full bg-sky-600 px-3 py-1 text-white'
+                              : 'rounded-full bg-slate-100 px-3 py-1 text-slate-600'
+                          }
+                        >
+                          SMN
+                        </button>
+                      )}
+                      {mostrarPestañaOw && (
+                        <button
+                          onClick={() => setPestañaPorDia((prev) => ({ ...prev, [i]: 'ow' }))}
+                          className={
+                            pestañaActiva === 'ow'
+                              ? 'rounded-full bg-sky-600 px-3 py-1 text-white'
+                              : 'rounded-full bg-slate-100 px-3 py-1 text-slate-600'
+                          }
+                        >
+                          OpenWeather
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {(!mostrarPestañas || pestañaActiva === 'om') && (
+                    <>
                   {/* Desktop: tabla completa, sin scroll, columnas al ancho de su contenido */}
                   <div className="hidden lg:block">
                     <table className="text-sm w-full table-fixed">
@@ -289,6 +360,285 @@ function ResumenDiario({ diario, horario, actual }: Props) {
                     CAPE: amarillo ≥1000, naranja ≥2500 · LI (Lifted Index): amarillo ≤-3, naranja ≤-6 · Riesgo: indicador propio orientativo,
                     no un pronóstico oficial
                   </p>
+                    </>
+                  )}
+
+                  {mostrarPestañas && pestañaActiva === 'met' && (
+                    <>
+                      {/* Desktop: tabla MET Norway, sin scroll */}
+                      <div className="hidden lg:block">
+                        <table className="text-sm w-full table-fixed">
+                          <thead>
+                            <tr className="text-center text-slate-500">
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌤️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌡️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Lluvia</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Viento</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Dir</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hum</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Nub</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Presión</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {horasMetDelDia.map((h) => {
+                              const esActual = h.time.slice(0, 13) === horaActualPrefix
+                              const filaClase = esActual
+                                ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
+                                : 'border-t border-slate-100'
+                              return (
+                                <tr key={h.time} className={filaClase}>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{formatearHora(h.time)}</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center" aria-hidden>{iconoMet(h.symbolCode)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.temperatura)}`}>
+                                    {Math.round(h.temperatura)}°
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.viento)}`}>
+                                    {Math.round(h.viento)} km/h
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{direccionViento(h.direccionViento)}</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{Math.round(h.humedad)}%</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{Math.round(h.nubosidad)}%</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{Math.round(h.presion)}</td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="lg:hidden space-y-2">
+                        {horasMetDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-3 py-2 text-xs'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs'
+                              }
+                            >
+                              <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoMet(h.symbolCode)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  💨 {Math.round(h.viento)} km/h {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">Hum. {Math.round(h.humedad)}%</span>
+                                <span className="whitespace-nowrap">Nub. {Math.round(h.nubosidad)}%</span>
+                                <span className="whitespace-nowrap">Presión {Math.round(h.presion)}</span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {mostrarPestañaSmn && pestañaActiva === 'smn' && (
+                    <>
+                      {/* Desktop: tabla SMN, sin scroll */}
+                      <div className="hidden lg:block">
+                        <table className="text-sm w-full table-fixed">
+                          <thead>
+                            <tr className="text-center text-slate-500">
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌡️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Lluvia</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Viento</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Dir</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {horasSmnDelDia.map((h) => {
+                              const esActual = h.time.slice(0, 13) === horaActualPrefix
+                              const filaClase = esActual
+                                ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
+                                : 'border-t border-slate-100'
+                              return (
+                                <tr key={h.time} className={filaClase}>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{formatearHora(h.time)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.temperatura)}`}>
+                                    {Math.round(h.temperatura)}°
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.viento)}`}>
+                                    {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{direccionViento(h.direccionViento)}</td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="lg:hidden space-y-2">
+                        {horasSmnDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-3 py-2 text-xs'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs'
+                              }
+                            >
+                              <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <p className="text-[11px] text-slate-400">Fuente: SMN</p>
+                    </>
+                  )}
+
+                  {mostrarPestañaOw && pestañaActiva === 'ow' && (
+                    <>
+                      {/* Desktop: tabla OpenWeather, sin scroll */}
+                      <div className="hidden lg:block">
+                        <table className="text-sm w-full table-fixed">
+                          <thead>
+                            <tr className="text-center text-slate-500">
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hora</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌤️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">🌡️</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Sens.</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Lluvia</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Prob.</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Viento</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Dir</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Ráfagas</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Hum</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Nub</th>
+                              <th className="py-1 px-2 font-medium whitespace-nowrap">Presión</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {horasOwDelDia.map((h) => {
+                              const esActual = h.time.slice(0, 13) === horaActualPrefix
+                              const filaClase = esActual
+                                ? 'border-t border-slate-100 bg-sky-50 font-medium text-sky-900'
+                                : 'border-t border-slate-100'
+                              return (
+                                <tr key={h.time} className={filaClase}>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{formatearHora(h.time)}</td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center" aria-hidden>{iconoOpenWeather(h.icono)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.temperatura)}`}>
+                                    {Math.round(h.temperatura)}°
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoTemperatura(h.sensacion)}`}>
+                                    {Math.round(h.sensacion)}°
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
+                                  </td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.viento)}`}>
+                                    {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">{direccionViento(h.direccionViento)}</td>
+                                  <td className={`py-1 px-2 whitespace-nowrap text-center ${colorTextoViento(h.rafagas ?? 0)}`}>
+                                    {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.nubosidad, `${h.nubosidad}%`)}
+                                  </td>
+                                  <td className="py-1 px-2 whitespace-nowrap text-center">
+                                    {conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="lg:hidden space-y-2">
+                        {horasOwDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-3 py-2 text-xs'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs'
+                              }
+                            >
+                              <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoOpenWeather(h.icono)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap text-slate-500">
+                                  Sens. {Math.round(h.sensacion)}°
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Prob. {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Hum. {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Nub. {conGuionSiCero(h.nubosidad, `${h.nubosidad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Presión {conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <p className="text-[11px] text-slate-400">Fuente: OpenWeather</p>
+                    </>
+                  )}
                 </div>
               )}
             </div>

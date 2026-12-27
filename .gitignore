@@ -11,7 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env.local
 .claude/settings.local.json
+public/smn.json
+public/openweather.json
 
 # Editor directories and files
 .vscode/*

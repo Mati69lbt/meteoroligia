@@ -237,6 +237,49 @@ export function indiceHoraActual(horas: string[], horaActual: string): number {
   return horas.findIndex((hora) => hora.slice(0, 13) === horaActual.slice(0, 13))
 }
 
+function sumarHorasIso(iso: string, horas: number): string {
+  const [fecha, hora] = iso.split('T')
+  const [anio, mes, dia] = fecha.split('-').map(Number)
+  const [h, m, s] = hora.split(':').map(Number)
+  const d = new Date(anio, mes - 1, dia, h + horas, m, s)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+export function lluviaEnProximas3h(
+  horaActualIso: string,
+  horasFuente: { time: string; lluvia: number }[],
+): boolean | null {
+  const limite = sumarHorasIso(horaActualIso, 3)
+  const enVentana = horasFuente.filter((h) => h.time > horaActualIso && h.time <= limite)
+  if (enVentana.length === 0) return null
+  return enVentana.some((h) => h.lluvia > 0)
+}
+
+export interface FuenteLluvia {
+  nombre: string
+  lluvia: boolean
+}
+
+export interface ComparacionFuentes {
+  total: number
+  cuentan: number
+  nombres: string[]
+}
+
+export function compararLluviaFuentes(fuentes: FuenteLluvia[]): ComparacionFuentes | null {
+  if (fuentes.length === 0) return null
+  const conLluvia = fuentes.filter((f) => f.lluvia)
+  return { total: fuentes.length, cuentan: conLluvia.length, nombres: conLluvia.map((f) => f.nombre) }
+}
+
+export function textoComparacionFuentes(resultado: ComparacionFuentes): string {
+  if (resultado.total === 1) return resultado.cuentan === 1 ? 'Ve lluvia' : 'No ve lluvia'
+  if (resultado.cuentan === 0) return `Coinciden: ninguna ve lluvia (0 de ${resultado.total})`
+  if (resultado.cuentan === resultado.total) return `Coinciden: las ${resultado.total} ven lluvia`
+  return `${resultado.cuentan} de ${resultado.total} ven lluvia: ${resultado.nombres.join(', ')}`
+}
+
 export function faseLunar(valor: number): string {
   if (valor === 0) return 'Luna nueva'
   if (valor < 0.25) return 'Luna creciente'

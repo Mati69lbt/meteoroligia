@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react'
 import { obtenerPronostico, type Coordenadas, type PronosticoCompleto } from './info_apis/openMeteo'
+import { obtenerPronosticoMet, type ClimaHoraMet } from './info_apis/metNorway'
+import {
+  obtenerDatosSmn,
+  estacionSmnMasCercana,
+  type DatosSmn,
+  type EstacionSmnCercana,
+} from './info_apis/smn'
+import {
+  obtenerDatosOpenWeather,
+  ciudadOpenWeatherMasCercana,
+  type DatosOpenWeather,
+  type CiudadOpenWeatherCercana,
+} from './info_apis/openWeather'
 import SelectorCiudad from './frontEnd/SelectorCiudad'
 import EstadoActual from './frontEnd/EstadoActual'
 import ResumenDiario from './frontEnd/ResumenDiario'
@@ -13,6 +26,9 @@ function App() {
   const [pronostico, setPronostico] = useState<PronosticoCompleto | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+  const [horasMet, setHorasMet] = useState<ClimaHoraMet[] | null>(null)
+  const [datosSmn, setDatosSmn] = useState<DatosSmn | null>(null)
+  const [datosOpenWeather, setDatosOpenWeather] = useState<DatosOpenWeather | null>(null)
 
   useEffect(() => {
     let cancelado = false
@@ -33,6 +49,60 @@ function App() {
     }
   }, [ciudad])
 
+  useEffect(() => {
+    if (!pronostico) return
+    let cancelado = false
+    setHorasMet(null)
+    obtenerPronosticoMet(ciudad.latitud, ciudad.longitud, pronostico.timezone)
+      .then((datos) => {
+        if (!cancelado) setHorasMet(datos.horas)
+      })
+      .catch(() => {
+        if (!cancelado) setHorasMet(null)
+      })
+    return () => {
+      cancelado = true
+    }
+  }, [ciudad, pronostico?.timezone])
+
+  useEffect(() => {
+    let cancelado = false
+    obtenerDatosSmn().then((datos) => {
+      if (!cancelado) setDatosSmn(datos)
+    })
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelado = false
+    obtenerDatosOpenWeather().then((datos) => {
+      if (!cancelado) setDatosOpenWeather(datos)
+    })
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
+  const estacionSmnMedicion: EstacionSmnCercana | null = estacionSmnMasCercana(
+    datosSmn,
+    ciudad.latitud,
+    ciudad.longitud,
+    'medicion',
+  )
+  const estacionSmnPronostico: EstacionSmnCercana | null = estacionSmnMasCercana(
+    datosSmn,
+    ciudad.latitud,
+    ciudad.longitud,
+    'pronostico',
+  )
+  const ciudadOpenWeather: CiudadOpenWeatherCercana | null = ciudadOpenWeatherMasCercana(
+    datosOpenWeather,
+    ciudad.latitud,
+    ciudad.longitud,
+  )
+
   return (
     <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       <div className="mx-auto max-w-2xl px-4 py-5 sm:py-8 space-y-5">
@@ -44,13 +114,28 @@ function App() {
         {error && <p className="text-sm text-red-600 px-1">{error}</p>}
 
         {pronostico && !cargando && (
-          <EstadoActual actual={pronostico.current} horario={pronostico.hourly} nombreCiudad={ciudad.nombre} />
+          <EstadoActual
+            actual={pronostico.current}
+            horario={pronostico.hourly}
+            nombreCiudad={ciudad.nombre}
+            horasMet={horasMet}
+            estacionSmnMedicion={estacionSmnMedicion}
+            estacionSmnPronostico={estacionSmnPronostico}
+            ciudadOpenWeather={ciudadOpenWeather}
+          />
         )}
       </div>
 
       {pronostico && !cargando && (
         <div className="mx-auto w-full max-w-full px-4 pb-5 sm:pb-8 space-y-5">
-          <ResumenDiario diario={pronostico.daily} horario={pronostico.hourly} actual={pronostico.current} />
+          <ResumenDiario
+            diario={pronostico.daily}
+            horario={pronostico.hourly}
+            actual={pronostico.current}
+            horasMet={horasMet}
+            estacionSmn={estacionSmnPronostico}
+            ciudadOpenWeather={ciudadOpenWeather}
+          />
         </div>
       )}
     </div>
