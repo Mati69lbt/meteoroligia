@@ -316,20 +316,22 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
 
   const botonClase = (activo: boolean) =>
     activo
-      ? 'rounded-full bg-sky-600 px-3 py-1 text-white'
-      : 'rounded-full bg-slate-100 px-3 py-1 text-slate-600'
+      ? 'flex-1 sm:flex-initial whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-1 sm:px-3 sm:py-1 text-white'
+      : 'flex-1 sm:flex-initial whitespace-nowrap rounded-full bg-slate-100 px-1.5 py-1 sm:px-3 sm:py-1 text-slate-600'
 
   return (
     <section className="mx-auto w-full max-w-5xl space-y-2">
       <h2 className="text-base font-semibold text-slate-700">Próximos {filas.length} días</h2>
 
-      <div className="flex gap-1 text-xs font-medium flex-wrap">
+      <div className="flex gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-medium flex-nowrap sm:flex-wrap">
         <button onClick={() => setServicio('om')} className={botonClase(servicioEfectivo === 'om')}>
-          Open-Meteo
+          <span className="sm:hidden">Open-M</span>
+          <span className="hidden sm:inline">Open-Meteo</span>
         </button>
         {mostrarMet && (
           <button onClick={() => setServicio('met')} className={botonClase(servicioEfectivo === 'met')}>
-            MET Norway
+            <span className="sm:hidden">MET</span>
+            <span className="hidden sm:inline">MET Norway</span>
           </button>
         )}
         {mostrarSmn && (
@@ -339,12 +341,14 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
         )}
         {mostrarOw && (
           <button onClick={() => setServicio('ow')} className={botonClase(servicioEfectivo === 'ow')}>
-            OpenWeather
+            <span className="sm:hidden">OpenW</span>
+            <span className="hidden sm:inline">OpenWeather</span>
           </button>
         )}
         {mostrarTt && (
           <button onClick={() => setServicio('tt')} className={botonClase(servicioEfectivo === 'tt')}>
-            Tomorrow.io
+            <span className="sm:hidden">Tomorrow</span>
+            <span className="hidden sm:inline">Tomorrow.io</span>
           </button>
         )}
       </div>
@@ -375,43 +379,92 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
             >
               <button
                 onClick={() => setDiaAbierto(abierto ? null : fila.fecha)}
-                className="w-full grid items-center justify-evenly px-3 py-2 text-left text-sm"
-                style={{
-                  gridTemplateColumns:
-                    '4rem 6.5rem 6.5rem 1.5rem 4rem 4.5rem 3rem 3.5rem 5.5rem 1.5rem 1.25rem',
-                }}
+                className="w-full text-left text-sm"
               >
-                <span className="font-medium text-slate-800 whitespace-nowrap">
-                  {formatearFecha(fila.fecha)}
-                </span>
-                <span className="text-slate-500 whitespace-nowrap">
-                  🌅 {fila.sunrise ? formatearHora(fila.sunrise) : '-'}
-                </span>
-                <span className="text-slate-500 whitespace-nowrap">
-                  🌇 {fila.sunset ? formatearHora(fila.sunset) : '-'}
-                </span>
-                <span aria-hidden>{fila.icono ?? '-'}</span>
-                <span className="font-semibold text-slate-900 whitespace-nowrap">
-                  {fila.maxTemp === null ? '-' : `${Math.round(fila.maxTemp)}°/${Math.round(fila.minTemp!)}°`}
-                </span>
-                <span className="text-slate-600 whitespace-nowrap">
-                  💧 {fila.mm === null ? '-' : conGuionSiCero(fila.mm, `${fila.mm} mm`)}
-                </span>
-                <span className="text-slate-600 whitespace-nowrap">
-                  {fila.prob === null ? '-' : conGuionSiCero(fila.prob, `${fila.prob}%`)}
-                </span>
-                <span className="text-slate-600 whitespace-nowrap">
-                  UV {fila.uv === null ? '-' : conGuionSiCero(fila.uv, `${Math.round(fila.uv)}`)}
-                </span>
-                <span className="text-slate-600 whitespace-nowrap">
-                  💨 {textoViento(fila.windVal, fila.windDir)}
-                </span>
-                {fila.tormenta ? (
-                  <span aria-hidden title="Aviso de tormenta orientativo">⚡</span>
-                ) : (
-                  <span aria-hidden className="text-slate-300">-</span>
-                )}
-                <span className="text-slate-400">{abierto ? '▲' : '▼'}</span>
+                <div
+                  className="hidden sm:grid items-center justify-evenly px-3 py-2"
+                  style={{
+                    gridTemplateColumns:
+                      '4rem 6.5rem 6.5rem 1.5rem 4rem 4.5rem 3rem 3.5rem 5.5rem 1.5rem 1.25rem',
+                  }}
+                >
+                  <span className="font-medium text-slate-800 whitespace-nowrap">
+                    {formatearFecha(fila.fecha)}
+                  </span>
+                  <span className="text-slate-500 whitespace-nowrap">
+                    🌅 {fila.sunrise ? formatearHora(fila.sunrise) : '-'}
+                  </span>
+                  <span className="text-slate-500 whitespace-nowrap">
+                    🌇 {fila.sunset ? formatearHora(fila.sunset) : '-'}
+                  </span>
+                  <span aria-hidden>{fila.icono ?? '-'}</span>
+                  <span className="font-semibold text-slate-900 whitespace-nowrap">
+                    {fila.maxTemp === null ? '-' : `${Math.round(fila.maxTemp)}°/${Math.round(fila.minTemp!)}°`}
+                  </span>
+                  <span className="text-slate-600 whitespace-nowrap">
+                    💧 {fila.mm === null ? '-' : conGuionSiCero(fila.mm, `${fila.mm} mm`)}
+                  </span>
+                  <span className="text-slate-600 whitespace-nowrap">
+                    {fila.prob === null ? '-' : conGuionSiCero(fila.prob, `${fila.prob}%`)}
+                  </span>
+                  <span className="text-slate-600 whitespace-nowrap">
+                    UV {fila.uv === null ? '-' : conGuionSiCero(fila.uv, `${Math.round(fila.uv)}`)}
+                  </span>
+                  <span className="text-slate-600 whitespace-nowrap">
+                    💨 {textoViento(fila.windVal, fila.windDir)}
+                  </span>
+                  {fila.tormenta ? (
+                    <span aria-hidden title="Aviso de tormenta orientativo">⚡</span>
+                  ) : (
+                    <span aria-hidden className="text-slate-300">-</span>
+                  )}
+                  <span className="text-slate-400">{abierto ? '▲' : '▼'}</span>
+                </div>
+
+                <div className="sm:hidden px-2 py-1.5 space-y-1">
+                  <div
+                    className="grid items-center gap-x-1 w-full"
+                    style={{ gridTemplateColumns: '4.6fr 3.6fr 3.6fr 1.2fr 3.2fr 1fr' }}
+                  >
+                    <span className="text-[11px] font-medium text-slate-800 whitespace-nowrap">
+                      {formatearFecha(fila.fecha)}
+                    </span>
+                    <span className="text-[11px] text-slate-500 whitespace-nowrap">
+                      🌅 {fila.sunrise ? formatearHora(fila.sunrise) : '-'}
+                    </span>
+                    <span className="text-[11px] text-slate-500 whitespace-nowrap">
+                      🌇 {fila.sunset ? formatearHora(fila.sunset) : '-'}
+                    </span>
+                    <span className="text-sm text-center" aria-hidden>{fila.icono ?? '-'}</span>
+                    <span className="text-[11px] font-semibold text-slate-900 whitespace-nowrap">
+                      {fila.maxTemp === null ? '-' : `${Math.round(fila.maxTemp)}°/${Math.round(fila.minTemp!)}°`}
+                    </span>
+                    <span className="text-xs text-slate-400 whitespace-nowrap justify-self-end">{abierto ? '▲' : '▼'}</span>
+                  </div>
+
+                  <div
+                    className="grid items-center gap-x-1 w-full"
+                    style={{ gridTemplateColumns: '3.4fr 2.6fr 2.4fr 5.4fr 1fr' }}
+                  >
+                    <span className="text-[11px] text-slate-600 whitespace-nowrap">
+                      💧 {fila.mm === null ? '-' : conGuionSiCero(fila.mm, `${fila.mm} mm`)}
+                    </span>
+                    <span className="text-[11px] text-slate-600 whitespace-nowrap">
+                      {fila.prob === null ? '-' : conGuionSiCero(fila.prob, `${fila.prob}%`)}
+                    </span>
+                    <span className="text-[11px] text-slate-600 whitespace-nowrap">
+                      UV {fila.uv === null ? '-' : conGuionSiCero(fila.uv, `${Math.round(fila.uv)}`)}
+                    </span>
+                    <span className="text-[11px] text-slate-600 whitespace-nowrap">
+                      💨 {textoViento(fila.windVal, fila.windDir)}
+                    </span>
+                    {fila.tormenta ? (
+                      <span className="text-[11px] whitespace-nowrap justify-self-end" aria-hidden title="Aviso de tormenta orientativo">⚡</span>
+                    ) : (
+                      <span className="text-[11px] whitespace-nowrap justify-self-end text-slate-300" aria-hidden>-</span>
+                    )}
+                  </div>
+                </div>
               </button>
 
               {abierto && (
@@ -504,8 +557,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         </table>
                       </div>
 
-                      {/* Mobile/tablet: cada hora apilada en varias líneas, sin scroll horizontal */}
-                      <div className="lg:hidden space-y-2">
+                      {/* Tablet: cada hora apilada en varias líneas, sin scroll horizontal */}
+                      <div className="hidden sm:block lg:hidden space-y-2">
                         {horasDelDia.map(({ hora, j }) => {
                           const esActual = hora.slice(0, 13) === horaActualPrefix
                           const riesgo = riesgoLluviaHora(horario, j)
@@ -541,6 +594,71 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                                 <span className="whitespace-nowrap">
                                   💨 {conGuionSiCero(horario.wind_speed_10m[j], `${Math.round(horario.wind_speed_10m[j])} km/h`)}{' '}
                                   {direccionViento(horario.wind_direction_10m[j])}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Ráf. {conGuionSiCero(horario.wind_gusts_10m[j], `${Math.round(horario.wind_gusts_10m[j])} km/h`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Hum. {conGuionSiCero(horario.relative_humidity_2m[j], `${horario.relative_humidity_2m[j]}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Nub. {conGuionSiCero(horario.cloud_cover[j], `${horario.cloud_cover[j]}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Presión {Math.round(horario.pressure_msl[j])} {flechaPresion(horario.pressure_msl[j], horario.pressure_msl[j - 3])}
+                                </span>
+                                <span className={`whitespace-nowrap ${colorDewPoint(horario.dew_point_2m[j])}`}>
+                                  Rocío {Math.round(horario.dew_point_2m[j])}°
+                                </span>
+                                <span className={`whitespace-nowrap ${colorCape(horario.cape[j])}`}>
+                                  CAPE {conGuionSiCero(horario.cape[j], `${Math.round(horario.cape[j])}`)}
+                                </span>
+                                <span className={`whitespace-nowrap ${colorLiftedIndex(horario.lifted_index[j])}`}>
+                                  LI {Math.round(horario.lifted_index[j])}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Celular: cada hora compacta, sin scroll horizontal */}
+                      <div className="sm:hidden space-y-1.5">
+                        {horasDelDia.map(({ hora, j }) => {
+                          const esActual = hora.slice(0, 13) === horaActualPrefix
+                          const riesgo = riesgoLluviaHora(horario, j)
+                          return (
+                            <div
+                              key={hora}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-2 py-1.5 text-[10px]'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5 text-[10px]'
+                              }
+                            >
+                              <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(hora)}</span>
+                                <span
+                                  className={`inline-block w-2 h-2 rounded-full ${colorCirculoRiesgo(riesgo.color)}`}
+                                  aria-hidden
+                                  title={`Riesgo de lluvia (${riesgo.senales} señales)`}
+                                />
+                                <span aria-hidden>{iconoClima(horario.weather_code[j])}</span>
+                                <span className="whitespace-nowrap">{Math.round(horario.temperature_2m[j])}°</span>
+                                <span className="whitespace-nowrap font-normal text-slate-500">
+                                  Sens. {Math.round(horario.apparent_temperature[j])}°
+                                </span>
+                                <span className="whitespace-nowrap font-normal text-slate-600">
+                                  💨 {conGuionSiCero(horario.wind_speed_10m[j], `${Math.round(horario.wind_speed_10m[j])} km/h`)}{' '}
+                                  {direccionViento(horario.wind_direction_10m[j])}
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-3 gap-x-1.5 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(horario.precipitation[j], `${horario.precipitation[j]} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Prob. {conGuionSiCero(horario.precipitation_probability[j], `${horario.precipitation_probability[j]}%`)}
                                 </span>
                                 <span className="whitespace-nowrap">
                                   Ráf. {conGuionSiCero(horario.wind_gusts_10m[j], `${Math.round(horario.wind_gusts_10m[j])} km/h`)}
@@ -625,8 +743,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         </table>
                       </div>
 
-                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
-                      <div className="lg:hidden space-y-2">
+                      {/* Tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="hidden sm:block lg:hidden space-y-2">
                         {horasMetDelDia.map((h) => {
                           const esActual = h.time.slice(0, 13) === horaActualPrefix
                           return (
@@ -649,6 +767,40 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                                 </span>
                                 <span className="whitespace-nowrap">
                                   💨 {Math.round(h.viento)} km/h {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">Hum. {Math.round(h.humedad)}%</span>
+                                <span className="whitespace-nowrap">Nub. {Math.round(h.nubosidad)}%</span>
+                                <span className="whitespace-nowrap">Presión {Math.round(h.presion)}</span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Celular: cada hora compacta, sin scroll horizontal */}
+                      <div className="sm:hidden space-y-1.5">
+                        {horasMetDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-2 py-1.5 text-[10px]'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5 text-[10px]'
+                              }
+                            >
+                              <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoMet(h.symbolCode)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap font-normal text-slate-600">
+                                  💨 {Math.round(h.viento)} km/h {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-3 gap-x-1.5 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
                                 </span>
                                 <span className="whitespace-nowrap">Hum. {Math.round(h.humedad)}%</span>
                                 <span className="whitespace-nowrap">Nub. {Math.round(h.nubosidad)}%</span>
@@ -701,8 +853,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         </table>
                       </div>
 
-                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
-                      <div className="lg:hidden space-y-2">
+                      {/* Tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="hidden sm:block lg:hidden space-y-2">
                         {horasSmnDelDia.map((h) => {
                           const esActual = h.time.slice(0, 13) === horaActualPrefix
                           return (
@@ -725,6 +877,37 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                                 <span className="whitespace-nowrap">
                                   💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
                                   {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Celular: cada hora compacta, sin scroll horizontal */}
+                      <div className="sm:hidden space-y-1.5">
+                        {horasSmnDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-2 py-1.5 text-[10px]'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5 text-[10px]'
+                              }
+                            >
+                              <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap font-normal text-slate-600">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-3 gap-x-1.5 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
                                 </span>
                               </div>
                             </div>
@@ -801,8 +984,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         </table>
                       </div>
 
-                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
-                      <div className="lg:hidden space-y-2">
+                      {/* Tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="hidden sm:block lg:hidden space-y-2">
                         {horasOwDelDia.map((h) => {
                           const esActual = h.time.slice(0, 13) === horaActualPrefix
                           return (
@@ -832,6 +1015,56 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                                 <span className="whitespace-nowrap">
                                   💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
                                   {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Hum. {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Nub. {conGuionSiCero(h.nubosidad, `${h.nubosidad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Presión {conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Celular: cada hora compacta, sin scroll horizontal */}
+                      <div className="sm:hidden space-y-1.5">
+                        {horasOwDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-2 py-1.5 text-[10px]'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5 text-[10px]'
+                              }
+                            >
+                              <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoOpenWeather(h.icono)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap font-normal text-slate-500">
+                                  Sens. {Math.round(h.sensacion)}°
+                                </span>
+                                <span className="whitespace-nowrap font-normal text-slate-600">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-3 gap-x-1.5 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Prob. {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
                                 </span>
                                 <span className="whitespace-nowrap">
                                   Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
@@ -920,8 +1153,8 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                         </table>
                       </div>
 
-                      {/* Mobile/tablet: cada hora apilada, sin scroll horizontal */}
-                      <div className="lg:hidden space-y-2">
+                      {/* Tablet: cada hora apilada, sin scroll horizontal */}
+                      <div className="hidden sm:block lg:hidden space-y-2">
                         {horasTtDelDia.map((h) => {
                           const esActual = h.time.slice(0, 13) === horaActualPrefix
                           return (
@@ -951,6 +1184,56 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
                                 <span className="whitespace-nowrap">
                                   💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
                                   {direccionViento(h.direccionViento)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Hum. {conGuionSiCero(h.humedad, `${h.humedad}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Nub. {conGuionSiCero(h.nubosidad, `${Math.round(h.nubosidad)}%`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Presión {h.presion === null ? '-' : conGuionSiCero(h.presion, `${Math.round(h.presion)}`)}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Celular: cada hora compacta, sin scroll horizontal */}
+                      <div className="sm:hidden space-y-1.5">
+                        {horasTtDelDia.map((h) => {
+                          const esActual = h.time.slice(0, 13) === horaActualPrefix
+                          return (
+                            <div
+                              key={h.time}
+                              className={
+                                esActual
+                                  ? 'rounded-lg bg-sky-50 border border-sky-100 px-2 py-1.5 text-[10px]'
+                                  : 'rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5 text-[10px]'
+                              }
+                            >
+                              <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="whitespace-nowrap">{formatearHora(h.time)}</span>
+                                <span aria-hidden>{iconoTomorrow(h.weatherCode)}</span>
+                                <span className="whitespace-nowrap">{Math.round(h.temperatura)}°</span>
+                                <span className="whitespace-nowrap font-normal text-slate-500">
+                                  Sens. {Math.round(h.sensacion)}°
+                                </span>
+                                <span className="whitespace-nowrap font-normal text-slate-600">
+                                  💨 {conGuionSiCero(h.viento, `${Math.round(h.viento)} km/h`)}{' '}
+                                  {direccionViento(h.direccionViento)}
+                                </span>
+                              </div>
+                              <div className="mt-1 grid grid-cols-3 gap-x-1.5 gap-y-0.5 text-slate-600">
+                                <span className="whitespace-nowrap">
+                                  💧 {conGuionSiCero(h.lluvia, `${h.lluvia} mm`)}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  Prob. {conGuionSiCero(h.probabilidad, `${h.probabilidad}%`)}
                                 </span>
                                 <span className="whitespace-nowrap">
                                   Ráf. {h.rafagas === null ? '-' : conGuionSiCero(h.rafagas, `${Math.round(h.rafagas)} km/h`)}

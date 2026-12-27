@@ -112,8 +112,8 @@ function EstadoActual({
       </div>
       <p className="text-sm text-sky-100">{formatearFechaHora(actual.time)}</p>
 
-      <div className="mt-3 rounded-xl bg-white/10 p-3">
-        <p className="text-xs text-sky-100">Riesgo de lluvia (orientativo)</p>
+      <div className="mt-3 rounded-xl bg-white/10 p-2 sm:p-3">
+        <p className="text-[10px] sm:text-xs text-sky-100">Riesgo de lluvia (orientativo)</p>
         <div className="mt-1 flex items-center gap-2">
           <span
             className={`inline-block w-3 h-3 rounded-full ${colorCirculoRiesgo(riesgoProximas3h)}`}
@@ -121,30 +121,32 @@ function EstadoActual({
             title={`Próximas 3 h (${senalesProximas3h} señales)`}
           />
           <span className="text-sm font-semibold">{textoRiesgo(riesgoProximas3h)}</span>
-          <span className="text-xs text-sky-100">(próximas 3 h)</span>
+          <span className="text-[10px] sm:text-xs text-sky-100">(próximas 3 h)</span>
         </div>
-        {comparacion && <p className="mt-1 text-xs text-sky-100">{textoComparacionFuentes(comparacion)}</p>}
+        {comparacion && <p className="mt-1 text-[10px] sm:text-xs text-sky-100">{textoComparacionFuentes(comparacion)}</p>}
       </div>
 
-      <div className="mt-3 flex gap-1 text-xs font-medium flex-wrap">
+      <div className="mt-3 flex gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-medium flex-nowrap sm:flex-wrap">
         <button
           onClick={() => setPestaña('om')}
-          className={pestañaActiva === 'om' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+          className={pestañaActiva === 'om' ? 'flex-1 sm:flex-initial rounded-full bg-white text-sky-700 px-1.5 py-1 sm:px-3 whitespace-nowrap' : 'flex-1 sm:flex-initial rounded-full bg-white/10 px-1.5 py-1 sm:px-3 whitespace-nowrap'}
         >
-          Open-Meteo
+          <span className="sm:hidden">Open-M</span>
+          <span className="hidden sm:inline">Open-Meteo</span>
         </button>
         {hayMet && (
           <button
             onClick={() => setPestaña('met')}
-            className={pestañaActiva === 'met' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+            className={pestañaActiva === 'met' ? 'flex-1 sm:flex-initial rounded-full bg-white text-sky-700 px-1.5 py-1 sm:px-3 whitespace-nowrap' : 'flex-1 sm:flex-initial rounded-full bg-white/10 px-1.5 py-1 sm:px-3 whitespace-nowrap'}
           >
-            MET Norway
+            <span className="sm:hidden">MET</span>
+            <span className="hidden sm:inline">MET Norway</span>
           </button>
         )}
         {haySmn && (
           <button
             onClick={() => setPestaña('smn')}
-            className={pestañaActiva === 'smn' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+            className={pestañaActiva === 'smn' ? 'flex-1 sm:flex-initial rounded-full bg-white text-sky-700 px-1.5 py-1 sm:px-3 whitespace-nowrap' : 'flex-1 sm:flex-initial rounded-full bg-white/10 px-1.5 py-1 sm:px-3 whitespace-nowrap'}
           >
             SMN
           </button>
@@ -152,17 +154,19 @@ function EstadoActual({
         {hayOw && (
           <button
             onClick={() => setPestaña('ow')}
-            className={pestañaActiva === 'ow' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+            className={pestañaActiva === 'ow' ? 'flex-1 sm:flex-initial rounded-full bg-white text-sky-700 px-1.5 py-1 sm:px-3 whitespace-nowrap' : 'flex-1 sm:flex-initial rounded-full bg-white/10 px-1.5 py-1 sm:px-3 whitespace-nowrap'}
           >
-            OpenWeather
+            <span className="sm:hidden">OpenW</span>
+            <span className="hidden sm:inline">OpenWeather</span>
           </button>
         )}
         {hayTt && (
           <button
             onClick={() => setPestaña('tt')}
-            className={pestañaActiva === 'tt' ? 'rounded-full bg-white text-sky-700 px-3 py-1' : 'rounded-full bg-white/10 px-3 py-1'}
+            className={pestañaActiva === 'tt' ? 'flex-1 sm:flex-initial rounded-full bg-white text-sky-700 px-1.5 py-1 sm:px-3 whitespace-nowrap' : 'flex-1 sm:flex-initial rounded-full bg-white/10 px-1.5 py-1 sm:px-3 whitespace-nowrap'}
           >
-            Tomorrow.io
+            <span className="sm:hidden">Tomorrow</span>
+            <span className="hidden sm:inline">Tomorrow.io</span>
           </button>
         )}
       </div>
@@ -179,44 +183,44 @@ function EstadoActual({
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Lluvia</p>
-              <p className="text-lg font-semibold">{actual.precipitation} mm</p>
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Lluvia</p>
+              <p className="text-sm sm:text-lg font-semibold">{actual.precipitation} mm</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Viento</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_speed_10m)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Viento</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_speed_10m)}`}>
                 {Math.round(actual.wind_speed_10m)} km/h {direccionViento(actual.wind_direction_10m)}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Ráfagas</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_gusts_10m)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Ráfagas</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(actual.wind_gusts_10m)}`}>
                 {Math.round(actual.wind_gusts_10m)} km/h
               </p>
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Presión</p>
-              <p className="text-lg font-semibold">
+          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Presión</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {Math.round(actual.pressure_msl)} hPa {flechaPresion(actual.pressure_msl, presionHace3h)}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Humedad / Rocío</p>
-              <p className="text-lg font-semibold">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Humedad / Rocío</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {Math.round(actual.relative_humidity_2m)}%{' '}
                 <span className={colorDewPointSobreOscuro(actual.dew_point_2m)}>
                   {Math.round(actual.dew_point_2m)}°
                 </span>
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Nubosidad</p>
-              <p className="text-lg font-semibold">{Math.round(actual.cloud_cover)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Nubosidad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(actual.cloud_cover)}%</p>
             </div>
           </div>
         </div>
@@ -224,7 +228,7 @@ function EstadoActual({
 
       {pestañaActiva === 'met' && metActual && (
         <div className="mt-3">
-          <p className="text-xs text-sky-100">
+          <p className="text-[10px] sm:text-xs text-sky-100">
             MET Norway no mide: se muestra el pronóstico de la hora actual
           </p>
           <div className="mt-2 flex items-end gap-3">
@@ -234,31 +238,31 @@ function EstadoActual({
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Lluvia</p>
-              <p className="text-lg font-semibold">{metActual.lluvia} mm</p>
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Lluvia</p>
+              <p className="text-sm sm:text-lg font-semibold">{metActual.lluvia} mm</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Viento</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(metActual.viento)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Viento</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(metActual.viento)}`}>
                 {Math.round(metActual.viento)} km/h {direccionViento(metActual.direccionViento)}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Nubosidad</p>
-              <p className="text-lg font-semibold">{Math.round(metActual.nubosidad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Nubosidad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(metActual.nubosidad)}%</p>
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Humedad</p>
-              <p className="text-lg font-semibold">{Math.round(metActual.humedad)}%</p>
+          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-2 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Humedad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(metActual.humedad)}%</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Presión</p>
-              <p className="text-lg font-semibold">{Math.round(metActual.presion)} hPa</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Presión</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(metActual.presion)} hPa</p>
             </div>
           </div>
         </div>
@@ -283,22 +287,22 @@ function EstadoActual({
             <span className="mb-2 text-sky-100">{estacionSmnMedicion.estacion.medicion!.estado}</span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Sensación</p>
-              <p className="text-lg font-semibold">
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Sensación</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {estacionSmnMedicion.estacion.medicion!.sensacionTermica === null
                   ? '-'
                   : `${Math.round(estacionSmnMedicion.estacion.medicion!.sensacionTermica)}°`}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Humedad</p>
-              <p className="text-lg font-semibold">{Math.round(estacionSmnMedicion.estacion.medicion!.humedad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Humedad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(estacionSmnMedicion.estacion.medicion!.humedad)}%</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Viento</p>
-              <p className="text-lg font-semibold">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Viento</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {estacionSmnMedicion.estacion.medicion!.velocidadViento === null
                   ? '-'
                   : `${Math.round(estacionSmnMedicion.estacion.medicion!.velocidadViento)} km/h`}
@@ -308,18 +312,18 @@ function EstadoActual({
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Presión</p>
-              <p className="text-lg font-semibold">
+          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-2 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Presión</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {estacionSmnMedicion.estacion.medicion!.presion === null
                   ? '-'
                   : `${Math.round(estacionSmnMedicion.estacion.medicion!.presion)} hPa`}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Visibilidad</p>
-              <p className="text-lg font-semibold">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Visibilidad</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {estacionSmnMedicion.estacion.medicion!.visibilidad === null
                   ? '-'
                   : `${estacionSmnMedicion.estacion.medicion!.visibilidad} km`}
@@ -341,37 +345,37 @@ function EstadoActual({
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Lluvia</p>
-              <p className="text-lg font-semibold">{owActual.lluvia} mm</p>
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Lluvia</p>
+              <p className="text-sm sm:text-lg font-semibold">{owActual.lluvia} mm</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Viento</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(owActual.viento)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Viento</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(owActual.viento)}`}>
                 {Math.round(owActual.viento)} km/h {direccionViento(owActual.direccionViento)}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Ráfagas</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(owActual.rafagas ?? 0)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Ráfagas</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(owActual.rafagas ?? 0)}`}>
                 {owActual.rafagas === null ? '-' : `${Math.round(owActual.rafagas)} km/h`}
               </p>
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Presión</p>
-              <p className="text-lg font-semibold">{Math.round(owActual.presion)} hPa</p>
+          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Presión</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(owActual.presion)} hPa</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Humedad</p>
-              <p className="text-lg font-semibold">{Math.round(owActual.humedad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Humedad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(owActual.humedad)}%</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Nubosidad</p>
-              <p className="text-lg font-semibold">{Math.round(owActual.nubosidad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Nubosidad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(owActual.nubosidad)}%</p>
             </div>
           </div>
         </div>
@@ -389,39 +393,39 @@ function EstadoActual({
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Lluvia</p>
-              <p className="text-lg font-semibold">{ttActual.lluvia} mm</p>
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Lluvia</p>
+              <p className="text-sm sm:text-lg font-semibold">{ttActual.lluvia} mm</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Viento</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.viento)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Viento</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.viento)}`}>
                 {Math.round(ttActual.viento)} km/h {direccionViento(ttActual.direccionViento)}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Ráfagas</p>
-              <p className={`text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.rafagas ?? 0)}`}>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Ráfagas</p>
+              <p className={`text-sm sm:text-lg font-semibold ${colorTextoVientoSobreOscuro(ttActual.rafagas ?? 0)}`}>
                 {ttActual.rafagas === null ? '-' : `${Math.round(ttActual.rafagas)} km/h`}
               </p>
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Presión</p>
-              <p className="text-lg font-semibold">
+          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Presión</p>
+              <p className="text-sm sm:text-lg font-semibold">
                 {ttActual.presion === null ? '-' : `${Math.round(ttActual.presion)} hPa`}
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-sky-100">Humedad</p>
-              <p className="text-lg font-semibold">{Math.round(ttActual.humedad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Humedad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(ttActual.humedad)}%</p>
             </div>
-            <div className="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xs text-sky-100">Nubosidad</p>
-              <p className="text-lg font-semibold">{Math.round(ttActual.nubosidad)}%</p>
+            <div className="rounded-xl bg-white/10 p-2 sm:p-3">
+              <p className="text-[10px] sm:text-xs text-sky-100">Nubosidad</p>
+              <p className="text-sm sm:text-lg font-semibold">{Math.round(ttActual.nubosidad)}%</p>
             </div>
           </div>
         </div>
