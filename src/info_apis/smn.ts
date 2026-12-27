@@ -39,7 +39,7 @@ export interface EstacionSmnCercana {
 }
 
 const URL_REMOTO = 'https://raw.githubusercontent.com/Mati69lbt/meteoroligia/datos/smn.json'
-const URL_LOCAL = '/smn.json'
+const URL_LOCAL = `${import.meta.env.BASE_URL}smn.json`
 
 export async function obtenerDatosSmn(): Promise<DatosSmn | null> {
   for (const url of [URL_REMOTO, URL_LOCAL]) {

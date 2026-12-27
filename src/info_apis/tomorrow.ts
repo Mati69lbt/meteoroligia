@@ -46,7 +46,7 @@ export interface CiudadTomorrowCercana {
 }
 
 const URL_REMOTO = 'https://raw.githubusercontent.com/Mati69lbt/meteoroligia/datos/tomorrow.json'
-const URL_LOCAL = '/tomorrow.json'
+const URL_LOCAL = `${import.meta.env.BASE_URL}tomorrow.json`
 
 const DISTANCIA_MAXIMA_KM = 15
 

@@ -48,7 +48,7 @@ export interface CiudadOpenWeatherCercana {
 }
 
 const URL_REMOTO = 'https://raw.githubusercontent.com/Mati69lbt/meteoroligia/datos/openweather.json'
-const URL_LOCAL = '/openweather.json'
+const URL_LOCAL = `${import.meta.env.BASE_URL}openweather.json`
 
 const DISTANCIA_MAXIMA_KM = 15
 
