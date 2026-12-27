@@ -64,11 +64,15 @@ function EstadoActual({
 
   const indiceActual = indiceHoraActual(horario.time, actual.time)
   const presionHace3h = indiceActual >= 3 ? horario.pressure_msl[indiceActual - 3] : undefined
-  const riesgoActual = indiceActual >= 0 ? riesgoLluviaHora(horario, indiceActual) : null
   const indicesProximas3h = [1, 2, 3]
     .map((offset) => indiceActual + offset)
     .filter((j) => indiceActual >= 0 && j < horario.time.length)
-  const riesgoProximas3h = peorRiesgo(indicesProximas3h.map((j) => riesgoLluviaHora(horario, j).color))
+  const riesgosProximas3h = indicesProximas3h.map((j) => riesgoLluviaHora(horario, j))
+  const riesgoProximas3h = peorRiesgo(riesgosProximas3h.map((r) => r.color))
+  const senalesProximas3h = Math.max(
+    0,
+    ...riesgosProximas3h.filter((r) => r.color === riesgoProximas3h).map((r) => r.senales),
+  )
 
   const lluviaOpenMeteo = lluviaEnProximas3h(
     actual.time,
@@ -101,13 +105,11 @@ function EstadoActual({
       <div className="mt-3 rounded-xl bg-white/10 p-3">
         <p className="text-xs text-sky-100">Riesgo de lluvia (orientativo)</p>
         <div className="mt-1 flex items-center gap-2">
-          {riesgoActual && (
-            <span
-              className={`inline-block w-3 h-3 rounded-full ${colorCirculoRiesgo(riesgoActual.color)}`}
-              aria-hidden
-              title={`Hora actual (${riesgoActual.senales} señales)`}
-            />
-          )}
+          <span
+            className={`inline-block w-3 h-3 rounded-full ${colorCirculoRiesgo(riesgoProximas3h)}`}
+            aria-hidden
+            title={`Próximas 3 h (${senalesProximas3h} señales)`}
+          />
           <span className="text-sm font-semibold">{textoRiesgo(riesgoProximas3h)}</span>
           <span className="text-xs text-sky-100">(próximas 3 h)</span>
         </div>

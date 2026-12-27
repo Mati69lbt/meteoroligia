@@ -2,7 +2,7 @@ name: Actualizar datos SMN y OpenWeather
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '37 * * * *'
   workflow_dispatch: {}
 
 permissions:
