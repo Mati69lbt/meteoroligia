@@ -12,14 +12,15 @@ import {
   compararLluviaFuentes,
   direccionViento,
   flechaPresion,
-  formatearFechaHora,
   iconoClima,
   indiceHoraActual,
   lluviaEnProximas3h,
   peorRiesgo,
   riesgoLluviaHora,
   textoComparacionFuentes,
+  textoInfoFuente,
   textoRiesgo,
+  type EtiquetaFuente,
 } from './formato'
 
 type Pestaña = 'om' | 'met' | 'smn' | 'ow' | 'tt'
@@ -33,6 +34,10 @@ interface Props {
   estacionSmnPronostico: EstacionSmnCercana | null
   ciudadOpenWeather: CiudadOpenWeatherCercana | null
   ciudadTomorrow: CiudadTomorrowCercana | null
+  metActualizadoEn: string | null
+  generadoEnSmn: string | null
+  generadoEnOw: string | null
+  generadoEnTt: string | null
 }
 
 function EstadoActual({
@@ -44,6 +49,10 @@ function EstadoActual({
   estacionSmnPronostico,
   ciudadOpenWeather,
   ciudadTomorrow,
+  metActualizadoEn,
+  generadoEnSmn,
+  generadoEnOw,
+  generadoEnTt,
 }: Props) {
   const [pestaña, setPestaña] = useState<Pestaña>('om')
   const horaActualPrefix = actual.time.slice(0, 13)
@@ -104,13 +113,36 @@ function EstadoActual({
   ].filter((f): f is { nombre: string; lluvia: boolean } => f.lluvia !== null)
   const comparacion = compararLluviaFuentes(fuentes)
 
+  const infoFuentePorPestaña: Record<Pestaña, { etiqueta: EtiquetaFuente; iso: string } | null> = {
+    om: { etiqueta: 'Actualizado', iso: actual.time },
+    met: metActualizadoEn ? { etiqueta: 'Emitido', iso: metActualizadoEn } : null,
+    smn: estacionSmnMedicion?.estacion.medicion?.fecha
+      ? {
+          etiqueta: 'Medido',
+          iso: `${estacionSmnMedicion.estacion.medicion.fecha}T${estacionSmnMedicion.estacion.medicion.hora}:00`,
+        }
+      : generadoEnSmn
+      ? { etiqueta: 'Consultado', iso: generadoEnSmn }
+      : null,
+    ow: owActual
+      ? { etiqueta: 'Actualizado', iso: owActual.time }
+      : generadoEnOw
+      ? { etiqueta: 'Consultado', iso: generadoEnOw }
+      : null,
+    tt: ttActual
+      ? { etiqueta: 'Actualizado', iso: ttActual.time }
+      : generadoEnTt
+      ? { etiqueta: 'Consultado', iso: generadoEnTt }
+      : null,
+  }
+  const infoFuente = infoFuentePorPestaña[pestañaActiva]
+
   return (
     <section className="rounded-2xl bg-sky-600 text-white p-5 sm:p-8 shadow-md">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg sm:text-xl font-semibold truncate">{nombreCiudad}</h2>
         <span className="text-xl" aria-hidden>{actual.is_day ? '☀️' : '🌙'}</span>
       </div>
-      <p className="text-sm text-sky-100">{formatearFechaHora(actual.time)}</p>
 
       <div className="mt-3 rounded-xl bg-white/10 p-2 sm:p-3">
         <p className="text-[10px] sm:text-xs text-sky-100">Riesgo de lluvia (orientativo)</p>
@@ -170,6 +202,12 @@ function EstadoActual({
           </button>
         )}
       </div>
+
+      {infoFuente && (
+        <p className="mt-1.5 text-[10px] sm:text-xs text-sky-100/90">
+          {textoInfoFuente(infoFuente.etiqueta, infoFuente.iso)}
+        </p>
+      )}
 
       {pestañaActiva === 'om' && (
         <div className="mt-3">
@@ -276,9 +314,6 @@ function EstadoActual({
             </p>
             <span className="text-xl" aria-hidden>{iconoSmn(estacionSmnMedicion.estacion.medicion!.estado)}</span>
           </div>
-          <p className="mt-1 text-sm text-sky-100">
-            {estacionSmnMedicion.estacion.medicion!.fecha ?? ''} {estacionSmnMedicion.estacion.medicion!.hora} hs
-          </p>
 
           <div className="mt-2 flex items-end gap-3">
             <span className="text-5xl sm:text-6xl font-bold leading-none">

@@ -19,6 +19,8 @@ import {
   iconoClima,
   nivelTormentaHora,
   riesgoLluviaHora,
+  textoInfoFuente,
+  type EtiquetaFuente,
   type NivelTormenta,
 } from './formato'
 
@@ -258,9 +260,25 @@ interface Props {
   estacionSmn: EstacionSmnCercana | null
   ciudadOpenWeather: CiudadOpenWeatherCercana | null
   ciudadTomorrow: CiudadTomorrowCercana | null
+  metActualizadoEn: string | null
+  generadoEnSmn: string | null
+  generadoEnOw: string | null
+  generadoEnTt: string | null
 }
 
-function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadOpenWeather, ciudadTomorrow }: Props) {
+function ResumenDiario({
+  diario,
+  horario,
+  actual,
+  horasMet,
+  estacionSmn,
+  ciudadOpenWeather,
+  ciudadTomorrow,
+  metActualizadoEn,
+  generadoEnSmn,
+  generadoEnOw,
+  generadoEnTt,
+}: Props) {
   const horasSmn = estacionSmn?.estacion.pronostico ?? null
   const horasOw = ciudadOpenWeather?.ciudad.horas ?? null
   const horasTt = ciudadTomorrow?.ciudad.horas ?? null
@@ -314,6 +332,15 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
     return () => cancelAnimationFrame(id)
   }, [diaAbierto])
 
+  const infoFuentePorServicio: Record<Servicio, { etiqueta: EtiquetaFuente; iso: string } | null> = {
+    om: { etiqueta: 'Actualizado', iso: actual.time },
+    met: metActualizadoEn ? { etiqueta: 'Emitido', iso: metActualizadoEn } : null,
+    smn: generadoEnSmn ? { etiqueta: 'Consultado', iso: generadoEnSmn } : null,
+    ow: generadoEnOw ? { etiqueta: 'Consultado', iso: generadoEnOw } : null,
+    tt: generadoEnTt ? { etiqueta: 'Consultado', iso: generadoEnTt } : null,
+  }
+  const infoFuente = infoFuentePorServicio[servicioEfectivo]
+
   const botonClase = (activo: boolean) =>
     activo
       ? 'flex-1 sm:flex-initial whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-1 sm:px-3 sm:py-1 text-white'
@@ -352,6 +379,12 @@ function ResumenDiario({ diario, horario, actual, horasMet, estacionSmn, ciudadO
           </button>
         )}
       </div>
+
+      {infoFuente && (
+        <p className="text-[10px] sm:text-xs text-slate-500">
+          {textoInfoFuente(infoFuente.etiqueta, infoFuente.iso)}
+        </p>
+      )}
 
       <div className="space-y-1">
         {filas.map((fila) => {

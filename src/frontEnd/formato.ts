@@ -6,7 +6,7 @@ export function formatearHora(isoString: string): string {
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
-function formatearFechaAbreviada(fecha: Date): string {
+export function formatearFechaAbreviada(fecha: Date): string {
   return `${DIAS_CORTOS[fecha.getDay()]} ${fecha.getDate()} ${MESES_CORTOS[fecha.getMonth()]}`
 }
 
@@ -15,6 +15,49 @@ export function formatearFechaHora(isoString: string): string {
   const diaTexto = formatearFechaAbreviada(fecha)
   const horaTexto = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
   return `${diaTexto}, ${horaTexto}`
+}
+
+export type EtiquetaFuente = 'Medido' | 'Emitido' | 'Actualizado' | 'Consultado'
+
+const ZONA_ARGENTINA = 'America/Argentina/Buenos_Aires'
+
+// Si el ISO trae Z/offset es un instante UTC real (p. ej. generadoEn); si no, ya viene
+// en hora local Argentina (como la emiten los scripts generadores y el SMN), y no hay que correrlo de huso.
+export function formatearInstanteArgentino(iso: string): string {
+  const tieneZona = /Z$|[+-]\d{2}:\d{2}$/.test(iso)
+  let anio: number, mes: number, dia: number, hora: number, minuto: number
+
+  if (tieneZona) {
+    const fecha = new Date(iso)
+    const formateador = new Intl.DateTimeFormat('en-CA', {
+      timeZone: ZONA_ARGENTINA,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+    const partes = formateador.formatToParts(fecha)
+    const obtener = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value ?? '0')
+    anio = obtener('year')
+    mes = obtener('month')
+    dia = obtener('day')
+    hora = obtener('hour')
+    minuto = obtener('minute')
+  } else {
+    const [fechaParte, horaParte] = iso.split('T')
+    ;[anio, mes, dia] = fechaParte.split('-').map(Number)
+    ;[hora, minuto] = (horaParte ?? '00:00').split(':').map(Number)
+  }
+
+  const diaTexto = formatearFechaAbreviada(new Date(anio, mes - 1, dia))
+  const horaTexto = `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`
+  return `${diaTexto}, ${horaTexto} hs`
+}
+
+export function textoInfoFuente(etiqueta: EtiquetaFuente, iso: string): string {
+  return `${etiqueta}: ${formatearInstanteArgentino(iso)} (hora AR)`
 }
 
 function parsearFechaLocal(fechaSolo: string): Date {

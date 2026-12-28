@@ -15,6 +15,7 @@ dist-ssr
 .claude/settings.local.json
 public/smn.json
 public/openweather.json
+public/tomorrow.json
 
 # Editor directories and files
 .vscode/*

@@ -12,6 +12,7 @@ export interface ClimaHoraMet {
 
 export interface PronosticoMet {
   horas: ClimaHoraMet[]
+  actualizadoEn: string | null
 }
 
 const BASE_MET = 'https://api.met.no/weatherapi/locationforecast/2.0/compact'
@@ -101,6 +102,8 @@ export async function obtenerPronosticoMet(
   }
   const datos = await respuesta.json()
   const serie: any[] = datos?.properties?.timeseries ?? []
+  const updatedAt: string | undefined = datos?.properties?.meta?.updated_at
+  const actualizadoEn = updatedAt ? aHoraLocal(updatedAt, timezone) : null
 
   const horas: ClimaHoraMet[] = serie
     .filter((item) => item?.data?.next_1_hours)
@@ -120,5 +123,5 @@ export async function obtenerPronosticoMet(
       }
     })
 
-  return { horas }
+  return { horas, actualizadoEn }
 }

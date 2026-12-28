@@ -33,6 +33,7 @@ function App() {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
   const [horasMet, setHorasMet] = useState<ClimaHoraMet[] | null>(null)
+  const [metActualizadoEn, setMetActualizadoEn] = useState<string | null>(null)
   const [datosSmn, setDatosSmn] = useState<DatosSmn | null>(null)
   const [datosOpenWeather, setDatosOpenWeather] = useState<DatosOpenWeather | null>(null)
   const [datosTomorrow, setDatosTomorrow] = useState<DatosTomorrow | null>(null)
@@ -60,12 +61,19 @@ function App() {
     if (!pronostico) return
     let cancelado = false
     setHorasMet(null)
+    setMetActualizadoEn(null)
     obtenerPronosticoMet(ciudad.latitud, ciudad.longitud, pronostico.timezone)
       .then((datos) => {
-        if (!cancelado) setHorasMet(datos.horas)
+        if (!cancelado) {
+          setHorasMet(datos.horas)
+          setMetActualizadoEn(datos.actualizadoEn)
+        }
       })
       .catch(() => {
-        if (!cancelado) setHorasMet(null)
+        if (!cancelado) {
+          setHorasMet(null)
+          setMetActualizadoEn(null)
+        }
       })
     return () => {
       cancelado = true
@@ -145,6 +153,10 @@ function App() {
             estacionSmnPronostico={estacionSmnPronostico}
             ciudadOpenWeather={ciudadOpenWeather}
             ciudadTomorrow={ciudadTomorrow}
+            metActualizadoEn={metActualizadoEn}
+            generadoEnSmn={datosSmn?.generadoEn ?? null}
+            generadoEnOw={datosOpenWeather?.generadoEn ?? null}
+            generadoEnTt={datosTomorrow?.generadoEn ?? null}
           />
         )}
       </div>
@@ -159,6 +171,10 @@ function App() {
             estacionSmn={estacionSmnPronostico}
             ciudadOpenWeather={ciudadOpenWeather}
             ciudadTomorrow={ciudadTomorrow}
+            metActualizadoEn={metActualizadoEn}
+            generadoEnSmn={datosSmn?.generadoEn ?? null}
+            generadoEnOw={datosOpenWeather?.generadoEn ?? null}
+            generadoEnTt={datosTomorrow?.generadoEn ?? null}
           />
         </div>
       )}
