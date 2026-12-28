@@ -46,6 +46,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
+          # Los scripts de generación pueden dejar modificado algún archivo que
+          # quedó trackeado por error en main (ya se copió lo necesario a /tmp).
+          # Se descarta todo cambio local para que el cambio de rama nunca falle por esto.
+          git reset --hard HEAD
+          git clean -fd
+
           git fetch origin datos || true
           if git show-ref --verify --quiet refs/remotes/origin/datos; then
             git checkout -B datos origin/datos
