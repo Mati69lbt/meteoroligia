@@ -1,6 +1,6 @@
 # Meteorología
 
-App para decidir si conviene salir en bici, usando datos de [Open-Meteo](https://open-meteo.com/) (pronóstico actual, horario y diario, sin necesidad de API key), [MET Norway](https://api.met.no/) (pronóstico horario), el [SMN](https://www.smn.gob.ar/) (medición de la estación más cercana y pronóstico a 5 días) y [OpenWeatherMap](https://openweathermap.org/) (clima actual y pronóstico cada 3h), como fuentes de comparación.
+App para decidir si conviene salir en bici, usando datos de [Open-Meteo](https://open-meteo.com/) (pronóstico actual, horario y diario, sin necesidad de API key), [MET Norway](https://api.met.no/) (pronóstico horario), el [SMN](https://www.smn.gob.ar/) (medición de la estación más cercana y pronóstico a 5 días), [OpenWeatherMap](https://openweathermap.org/) (clima actual y pronóstico cada 3h) y [Tomorrow.io](https://www.tomorrow.io/) (clima actual y pronóstico horario), como fuentes de comparación.
 
 ## Cómo correrlo
 
@@ -17,11 +17,12 @@ Otros scripts: `npm run build` (compila y buildea), `npm run preview` (sirve el 
 - `src/info_apis/metNorway.ts`: llamada a la API de MET Norway (pronóstico horario `next_1_hours` por coordenadas, redondeadas a 4 decimales), con conversión de horas a la hora local de la ciudad y de viento de m/s a km/h. Si falla, no afecta al resto de la app.
 - `src/info_apis/smn.ts`: lee `smn.json` (generado por `scripts/generarSmn.mjs` y publicado en la rama `datos`), con la medición y el pronóstico a 5 días de todas las estaciones del SMN, y busca la estación más cercana a la ciudad elegida.
 - `src/info_apis/openWeather.ts`: lee `openweather.json` (generado por `scripts/generarOpenWeather.mjs` y publicado en la rama `datos`), con el clima actual y el pronóstico cada 3h de OpenWeatherMap para las ciudades configuradas, y busca la más cercana (hasta 15 km) a la ciudad elegida.
+- `src/info_apis/tomorrow.ts`: lee `tomorrow.json` (generado por `scripts/generarTomorrow.mjs` y publicado en la rama `datos`), con el clima actual (realtime) y el pronóstico horario de Tomorrow.io para las ciudades configuradas, y busca la más cercana (hasta 15 km) a la ciudad elegida.
 - `src/frontEnd/`: componentes de interfaz.
   - `SelectorCiudad.tsx`: buscador de ciudad + atajos rápidos (Paraná, Marcos Juárez).
-  - `EstadoActual.tsx`: tarjeta única con pestañas (Open-Meteo, MET Norway, SMN, OpenWeather) para el clima actual de cada fuente disponible, más el riesgo de lluvia y la comparación entre fuentes (visibles en cualquier pestaña).
-  - `ResumenDiario.tsx`: acordeón de los próximos 7 días con el detalle hora por hora. Cada día muestra una pestaña por cada fuente con datos para ese día (Open-Meteo, MET Norway, SMN, OpenWeather).
-  - `formato.ts`: funciones de formato, colores y umbrales (iconos, dirección de viento, flecha de presión, niveles de tormenta, comparación de lluvia entre fuentes, etc.).
+  - `EstadoActual.tsx`: tarjeta única con pestañas (Open-Meteo, MET Norway, SMN, OpenWeather, Tomorrow.io) para el clima actual de cada fuente disponible, más el riesgo de lluvia, la comparación entre fuentes y la hora de los datos de la pestaña activa (visibles en cualquier pestaña).
+  - `ResumenDiario.tsx`: acordeón de los próximos 7 días con el detalle hora por hora. Cada día muestra una pestaña por cada fuente con datos para ese día (Open-Meteo, MET Norway, SMN, OpenWeather, Tomorrow.io), con la hora de los datos de la fuente activa debajo de las pestañas.
+  - `formato.ts`: funciones de formato, colores y umbrales (iconos, dirección de viento, flecha de presión, niveles de tormenta, comparación de lluvia entre fuentes, hora de los datos en huso horario argentino, etc.).
 
 ## Columnas de la tabla horaria y qué significa cada color
 
@@ -48,19 +49,29 @@ Además, cada día de la lista se marca con un borde violeta y un ⚡ si alguna 
 
 En la tarjeta de estado actual hay un indicador de riesgo de lluvia: un círculo de color con el riesgo de la hora actual, y un texto con el peor riesgo de las próximas 3 horas ("Poco probable", "Puede llover", "Muy probable y fuerte"). El indicador de riesgo usa solo datos de Open-Meteo.
 
-También se muestra una línea comparando la lluvia (más de 0 mm) de las próximas 3 horas entre todas las fuentes disponibles para la ciudad: "Coinciden: las N ven lluvia", "Coinciden: ninguna ve lluvia" o, por ejemplo, "2 de 4 ven lluvia: SMN, OpenWeather". Las fuentes sin dato para esas horas no se cuentan.
+También se muestra una línea comparando la lluvia (más de 0 mm) de las próximas 3 horas entre todas las fuentes disponibles para la ciudad: "Coinciden: las N ven lluvia", "Coinciden: ninguna ve lluvia" o, por ejemplo, "2 de 5 ven lluvia: SMN, OpenWeather". Las fuentes sin dato para esas horas no se cuentan.
 
-## Fuentes de datos: SMN y OpenWeather
+## Fuentes de datos: SMN, OpenWeather y Tomorrow.io
 
-Las mediciones y pronósticos del SMN y de OpenWeather no se piden desde el navegador (SMN no tiene CORS habilitado, y OpenWeather requiere una API key que no puede quedar expuesta en el código). En cambio, un [workflow de GitHub Actions](.github/workflows/smn.yml) corre cada hora, ejecuta `scripts/generarSmn.mjs` y `scripts/generarOpenWeather.mjs`, y publica `smn.json` y `openweather.json` en la rama `datos`. La app los lee desde ahí (con un archivo local en `public/` como respaldo cuando no están disponibles, no versionado en git).
+Las mediciones y pronósticos del SMN, OpenWeather y Tomorrow.io no se piden desde el navegador (SMN no tiene CORS habilitado, y OpenWeather/Tomorrow.io requieren una API key que no puede quedar expuesta en el código). En cambio, un [workflow de GitHub Actions](.github/workflows/smn.yml) corre cada hora, ejecuta `scripts/generarSmn.mjs`, `scripts/generarOpenWeather.mjs` y `scripts/generarTomorrow.mjs`, y publica `smn.json`, `openweather.json` y `tomorrow.json` en la rama `datos`. La app los lee desde ahí (con un archivo local en `public/` como respaldo cuando no están disponibles, no versionado en git salvo que sea estrictamente necesario para el build).
 
-Para correr `scripts/generarOpenWeather.mjs` en forma local hace falta una cuenta gratuita en [OpenWeatherMap](https://openweathermap.org/api) y cargar la clave en `.env.local` (no se sube a git):
+Para correr `scripts/generarOpenWeather.mjs` o `scripts/generarTomorrow.mjs` en forma local hace falta una cuenta gratuita en [OpenWeatherMap](https://openweathermap.org/api) y/o [Tomorrow.io](https://www.tomorrow.io/weather-api/) y cargar las claves en `.env.local` (no se sube a git):
 
 ```
 OPENWEATHER_API_KEY=tu_clave
+TOMORROW_API_KEY=tu_clave
 ```
 
-Si no hay clave configurada, el script no genera el archivo y el resto de la app sigue funcionando igual, solo sin la pestaña de OpenWeather.
+Si no hay clave configurada, el script correspondiente no genera su archivo y el resto de la app sigue funcionando igual, solo sin esa pestaña.
+
+### Hora de los datos
+
+Debajo de las pestañas (tanto en la tarjeta de estado actual como en el pronóstico de 7 días) se muestra de qué momento son los datos de la fuente activa, siempre en hora argentina:
+
+- **Medido**: instante real de la medición en una estación (SMN).
+- **Emitido**: cuándo la fuente emitió/actualizó ese pronóstico (MET Norway).
+- **Actualizado**: última actualización del dato de clima actual según la fuente (Open-Meteo, OpenWeather, Tomorrow.io).
+- **Consultado**: cuando la fuente no informa un instante propio para ese dato (p. ej. el pronóstico horario de SMN, OpenWeather o Tomorrow.io), se muestra la hora en la que `scripts/generar*.mjs` pidió los datos (`generadoEn` del JSON publicado en la rama `datos`).
 
 ## Indicador de riesgo de lluvia (propio, orientativo)
 
